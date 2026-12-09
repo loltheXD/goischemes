@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>About & sources — AP Scheme Hub</title>
+  <meta name="description" content="How AP Scheme Hub works, where the data comes from, and how to verify a scheme.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="AP Scheme Hub home">
+        <img src="favicon.svg" alt="" width="42" height="42">
+        <span class="brand-text"><strong>AP Scheme Hub</strong><small>Andhra Pradesh + Central schemes</small></span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav class="site-nav" id="site-nav">
+        <a href="index.html#schemes">Browse schemes</a>
+        <a href="index.html#personas">Who it’s for</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="section">
+    <div class="container" style="max-width: 820px;">
+      <p class="eyebrow">About the project</p>
+      <h1 style="font-size: clamp(34px, 5vw, 56px); line-height: 1.02; letter-spacing: -.045em; margin: 0 0 18px;">A simpler front door to<br>AP and central schemes.</h1>
+      <div class="prose" style="font-size: 16px; line-height: 1.75;">
+        <p>
+          AP Scheme Hub is an independent, searchable guide to government schemes available to
+          people in Andhra Pradesh. It brings the <strong>Andhra Pradesh state schemes</strong>
+          listed on myScheme together with <strong>central government schemes</strong> in one
+          catalogue.
+        </p>
+        <p>
+          The goal is simple: make it easier to discover a scheme before the deadline passes.
+          Search by name, department, benefit or tag; filter by level and category; then follow
+          the official link to apply or verify the details.
+        </p>
+      </div>
+
+      <div class="detail-layout" style="grid-template-columns: 1fr; margin-top: 30px;">
+        <section class="detail-section">
+          <h2>Where the data comes from</h2>
+          <div class="prose">
+            <ul>
+              <li><strong>myScheme</strong> — scheme catalogue, benefits, eligibility, application process and references. <a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myscheme.gov.in ↗</a></li>
+              <li><strong>Official scheme portals</strong> — each detail page links to the scheme’s own guidelines or application portal where available.</li>
+            </ul>
+            <p>
+              The catalogue is a snapshot, not a live government database. Scheme rules, amounts
+              and deadlines change. Always open the official source before applying.
+            </p>
+          </div>
+        </section>
+
+        <section class="detail-section">
+          <h2>What this site does not do</h2>
+          <div class="prose">
+            <ul>
+              <li>It does not decide whether you are eligible.</li>
+              <li>It does not accept applications or payments.</li>
+              <li>It is not affiliated with the Government of Andhra Pradesh or Government of India.</li>
+              <li>It does not ask for Aadhaar, bank details, OTPs or money.</li>
+            </ul>
+          </div>
+        </section>
+
+        <section class="detail-section">
+          <h2>How to use it</h2>
+          <div class="prose">
+            <ol>
+              <li>Search or use a “who it’s for” shortcut.</li>
+              <li>Filter to Andhra Pradesh or central schemes.</li>
+              <li>Open a scheme and read the benefits, eligibility and documents.</li>
+              <li>Use the “Open on myScheme” link to verify and apply.</li>
+            </ol>
+          </div>
+        </section>
+      </div>
+
+      <p style="margin-top: 27px;"><a class="button" href="index.html#schemes">Browse schemes</a></p>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>AP Scheme Hub</strong><p>AP + central schemes for people in Andhra Pradesh.</p></div>
+      <div class="footer-links">
+        <a href="index.html#schemes">Browse</a>
+        <a href="about.html">About & sources</a>
+        <a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myScheme ↗</a>
+      </div>
+    </div>
+    <div class="container fineprint">
+      Independent informational guide. Not affiliated with the Government of Andhra Pradesh or
+      Government of India. Always verify eligibility and deadlines on the official portal before applying.
+    </div>
+  </footer>
+  <script>
+    document.getElementById("nav-toggle").addEventListener("click", () => {
+      const nav = document.getElementById("site-nav");
+      nav.classList.toggle("open");
+      document.getElementById("nav-toggle").setAttribute("aria-expanded", nav.classList.contains("open"));
+    });
+  </script>
+</body>
+</html>

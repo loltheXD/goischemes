@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AP Scheme Hub — Andhra Pradesh & Central government schemes</title>
+  <meta name="description" content="Search Andhra Pradesh and central government schemes in one place. Find benefits, eligibility, documents and application steps.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="AP Scheme Hub home">
+        <img src="favicon.svg" alt="" width="42" height="42">
+        <span class="brand-text">
+          <strong>AP Scheme Hub</strong>
+          <small>Andhra Pradesh + Central schemes</small>
+        </span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav class="site-nav" id="site-nav">
+        <a href="#schemes">Browse schemes</a>
+        <a href="#personas">Who it’s for</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <p class="eyebrow">Andhra Pradesh · Government of India</p>
+          <h1>Find the schemes<br>you’re missing.</h1>
+          <p class="hero-lede">
+            A searchable guide to <strong>AP state schemes</strong> and
+            <strong>central government schemes</strong> available to people in Andhra Pradesh.
+            No login. No fees. Just the scheme, the benefit and the official link.
+          </p>
+          <form class="search-form" id="hero-search-form" role="search">
+            <label class="sr-only" for="hero-search">Search schemes</label>
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input id="hero-search" type="search" placeholder="Search by scheme, department, farmer, student…" autocomplete="off">
+            <button type="submit">Search</button>
+          </form>
+          <div class="try-row">
+            <span>Try:</span>
+            <button class="text-chip" data-search="farmer">farmer</button>
+            <button class="text-chip" data-search="student">student</button>
+            <button class="text-chip" data-search="pension">pension</button>
+            <button class="text-chip" data-search="housing">housing</button>
+            <button class="text-chip" data-search="msme">MSME</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-card art-card-one">
+            <span class="art-dot"></span>
+            <strong>AP schemes</strong>
+            <small id="art-ap-count">—</small>
+          </div>
+          <div class="art-card art-card-two">
+            <span class="art-dot gold"></span>
+            <strong>Central schemes</strong>
+            <small id="art-central-count">—</small>
+          </div>
+          <div class="art-orbit"></div>
+        </div>
+      </div>
+      <div class="container stat-strip">
+        <div class="stat"><strong id="stat-total">—</strong><span>schemes listed</span></div>
+        <div class="stat"><strong id="stat-ap">—</strong><span>AP state schemes</span></div>
+        <div class="stat"><strong id="stat-categories">—</strong><span>categories</span></div>
+        <div class="stat"><strong>1</strong><span>place to search</span></div>
+      </div>
+    </section>
+
+    <section class="section personas" id="personas">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">Start with you</p>
+            <h2>Who are you looking for?</h2>
+          </div>
+          <p class="section-note">Shortcuts, not an eligibility decision. You can still browse every scheme below.</p>
+        </div>
+        <div class="persona-grid" id="persona-grid">
+          <button class="persona" data-category="Agriculture,Rural & Environment">
+            <span class="persona-icon">🌾</span>
+            <strong>Farmers</strong>
+            <small>Income support, inputs, insurance</small>
+            <span class="persona-count" data-count-for="Agriculture,Rural & Environment"></span>
+          </button>
+          <button class="persona" data-category="Education & Learning">
+            <span class="persona-icon">🎓</span>
+            <strong>Students</strong>
+            <small>Scholarships, fee support, fellowships</small>
+            <span class="persona-count" data-count-for="Education & Learning"></span>
+          </button>
+          <button class="persona" data-category="Women and Child">
+            <span class="persona-icon">👩</span>
+            <strong>Women & children</strong>
+            <small>Welfare, maternity, girl child</small>
+            <span class="persona-count" data-count-for="Women and Child"></span>
+          </button>
+          <button class="persona" data-category="Business & Entrepreneurship">
+            <span class="persona-icon">🏭</span>
+            <strong>MSMEs & founders</strong>
+            <small>Loans, incentives, startup support</small>
+            <span class="persona-count" data-count-for="Business & Entrepreneurship"></span>
+          </button>
+          <button class="persona" data-search="pension">
+            <span class="persona-icon">🧓</span>
+            <strong>Senior citizens</strong>
+            <small>Pensions, health, support</small>
+            <span class="persona-count" data-count-for="pension"></span>
+          </button>
+          <button class="persona" data-search="disability">
+            <span class="persona-icon">♿</span>
+            <strong>Persons with disabilities</strong>
+            <small>Assistance, reservations, aids</small>
+            <span class="persona-count" data-count-for="disability"></span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section browse" id="schemes">
+      <div class="container">
+        <div class="section-head browse-head">
+          <div>
+            <p class="eyebrow">The catalogue</p>
+            <h2>Browse every scheme</h2>
+          </div>
+          <p class="section-note" id="data-note">Loading schemes…</p>
+        </div>
+
+        <div class="browse-layout">
+          <aside class="filters" id="filters">
+            <div class="filters-head">
+              <h3>Filter</h3>
+              <div class="filters-actions">
+                <button type="button" id="clear-filters" class="link-button">Clear all</button>
+                <button type="button" id="filters-close" class="filters-close" aria-label="Close filters">×</button>
+              </div>
+            </div>
+
+            <fieldset class="filter-group">
+              <legend>Level</legend>
+              <label class="radio-row">
+                <input type="radio" name="level" value="all" checked>
+                <span>All schemes <em id="count-all"></em></span>
+              </label>
+              <label class="radio-row">
+                <input type="radio" name="level" value="Andhra Pradesh">
+                <span>Andhra Pradesh <em id="count-ap"></em></span>
+              </label>
+              <label class="radio-row">
+                <input type="radio" name="level" value="Central">
+                <span>Central government <em id="count-central"></em></span>
+              </label>
+            </fieldset>
+
+            <div class="filter-group">
+              <label for="filter-category">Category</label>
+              <select id="filter-category">
+                <option value="">All categories</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-for">Scheme is for</label>
+              <select id="filter-for">
+                <option value="">Anyone</option>
+              </select>
+            </div>
+
+            <div class="filter-group">
+              <label for="filter-sort">Sort by</label>
+              <select id="filter-sort">
+                <option value="default">AP first, then A–Z</option>
+                <option value="newest">Newest</option>
+                <option value="az">Name A–Z</option>
+              </select>
+            </div>
+
+            <label class="check-row">
+              <input type="checkbox" id="filter-dbt">
+              <span>Direct Benefit Transfer (DBT) only</span>
+            </label>
+
+            <div class="filter-tip">
+              <strong>Tip</strong>
+              <p>Use the search box for a scheme name, department, benefit or tag. Filters stack.</p>
+            </div>
+          </aside>
+
+          <div class="results">
+            <div class="results-toolbar">
+              <p id="result-count" aria-live="polite">Loading…</p>
+              <button class="filter-toggle" id="filter-toggle" type="button">Filters</button>
+            </div>
+            <div class="card-grid" id="scheme-grid"></div>
+            <div class="empty-state" id="empty-state" hidden>
+              <div class="empty-mark">⌕</div>
+              <h3>No schemes match that search</h3>
+              <p>Try a shorter word, remove a filter, or browse all schemes.</p>
+              <button class="button" id="empty-clear">Clear filters</button>
+            </div>
+            <div class="load-wrap">
+              <button class="button secondary" id="load-more" hidden>Load more schemes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section source-band">
+      <div class="container source-inner">
+        <div>
+          <p class="eyebrow">Where this comes from</p>
+          <h2>Official data, simplified.</h2>
+          <p>
+            Scheme details are compiled from <strong>myScheme</strong>, the Government of India
+            scheme discovery platform. Each page links back to the official myScheme record and
+            the scheme’s own guidelines. This site is an independent guide, not a government website.
+          </p>
+        </div>
+        <a class="button" href="about.html">How this works</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>AP Scheme Hub</strong>
+        <p>AP + central schemes for people in Andhra Pradesh.</p>
+      </div>
+      <div class="footer-links">
+        <a href="index.html#schemes">Browse</a>
+        <a href="about.html">About & sources</a>
+        <a href="https://www.myscheme.gov.in/" target="_blank" rel="noopener">myScheme ↗</a>
+      </div>
+    </div>
+    <div class="container fineprint">
+      Independent informational guide. Not affiliated with the Government of Andhra Pradesh or
+      Government of India. Always verify eligibility and deadlines on the official portal before applying.
+    </div>
+  </footer>
+
+  <script src="assets/app.js"></script>
+</body>
+</html>

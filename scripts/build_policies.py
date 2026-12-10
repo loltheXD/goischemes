@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""Build the AP policies/orders index from the official AP GOIR portal.
+
+This is deliberately separate from the myScheme catalogue:
+- myScheme = scheme details
+- GOIR = AP government orders, policies, guidelines and sanctions
+
+The first full backfill can be large. After that, run with
+`--since-year $(date +%Y)` to refresh only the current year and merge with
+the existing dataset.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import re
+import time
+from datetime import date, datetime
+from pathlib import Path
+from typing import Any
+
+import requests
+from bs4 import BeautifulSoup
+
+ROOT = Path(__file__).resolve().parent.parent
+SITE = ROOT / "site"
+DATA = SITE / "data"
+GOIR_URL = "https://goir.ap.gov.in/reports.aspx"
+
+TERMS = [
+    "policy",
+    "scheme",
+    "subsidy",
+    "yojana",
+    "programme",
+    "incentive",
+    "financial assistance",
+    "guidelines",
+    "beneficiary",
+    "poultry",
+    "gobardhan",
+]
+
+# Titles matching these are usually individual service matters, not policies.
+EXCLUDE = [
+    "transfer", "posting", "appointment", "additional charge", "medical reimbursement",
+    "medical expenses", "disciplinary", "vigilance", "tender", "auction", "recruitment",
+    "result", "seniority", "probation", "gpf", "general provident fund", "confidential",
+    "preventive detention", "name change", "private advertisement", "land allotment",
+    "allotment of land", "m/s", "pvt ltd", "private limited", "refund", "marriage advance",
+    "acres", "lease", "works executed", "civil works", "government guarantee",
+    "ias", "ltc", "leave travel", "tours", "commissioner", "service matters",
+    "establishment", "pay revision", "dearness", "public services", "to sri", "to smt",
+    "essentiality certificate", "foreign visit", "study tour", "inspection committee",
+    "verification of incentive claims", "work executed", "reconstitution",
+    "monitoring committee", "home guards", "road safety programme works",
+    "badminton", "sports",
+]
+# At least one of these must appear in the title for the index.
+INCLUDE = [
+    "policy", "scheme", "subsidy", "yojana", "programme", "incentive",
+    "financial assistance", "guidelines", "mission", "beneficiary", "loan",
+    "credit", "grant", "pension", "welfare", "poultry", "gobardhan",
+]
+
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
+    "Accept-Language": "en-IN,en;q=0.9",
+}
+LOG = logging.getLogger("build-policies")
+
+
+def _clean(value: Any) -> str:
+    return re.sub(r"\s+", " ", str(value or "").replace("\xa0", " ")).strip()
+
+
+def _hidden(soup: BeautifulSoup) -> dict[str, str]:
+    out = {}
+    for field in soup.select("input[type=hidden]"):
+        if field.get("name"):
+            out[field["name"]] = field.get("value", "")
+    return out
+
+
+def _date(value: str) -> str:
+    value = _clean(value)
+    for fmt in ("%d/%m/%Y", "%d-%m-%Y"):
+        try:
+            return datetime.strptime(value, fmt).date().isoformat()
+        except ValueError:
+            continue
+    return ""
+
+
+def _parse_rows(soup: BeautifulSoup) -> list[dict[str, Any]]:
+    table = soup.select_one("#FileMoveList2")
+    if not table:
+        return []
+    out = []
+    for tr in table.select("tr"):
+        cells = tr.select("td")
+        if len(cells) < 9:
+            continue
+        go_no = _clean(cells[1].get_text(" ", strip=True))
+        go_date = _date(cells[2].get_text(" ", strip=True))
+        category = _clean(cells[3].get_text(" ", strip=True))
+        title = _clean(cells[4].get_text(" ", strip=True))
+        department = _clean(cells[5].get_text(" ", strip=True))
+        section = _clean(cells[6].get_text(" ", strip=True))
+        amount = _clean(cells[7].get_text(" ", strip=True))
+        link = cells[8].select_one("a")
+        gid = ""
+        if link:
+            text = f"{link.get('onclick', '')} {link.get('href', '')}"
+            match = re.search(r'downloadFile\("(\d+)"', text)
+            if match:
+                gid = match.group(1)
+        if not title:
+            continue
+        out.append(
+            {
+                "id": f"goir:{gid}" if gid else f"goir:{go_no}:{go_date}",
+                "goNo": go_no,
+                "date": go_date,
+                "category": category,
+                "title": title,
+                "department": department,
+                "section": section,
+                "amount": amount,
+                "url": f"https://goir.ap.gov.in/dgo.ashx?gid={gid}&fileType=E" if gid else GOIR_URL,
+                "source": "AP GOIR",
+            }
+        )
+    return out
+
+
+def _next_page(soup: BeautifulSoup, current: int) -> tuple[int, str] | None:
+    candidates: list[tuple[int, str]] = []
+    for link in soup.select('a[href*="Repeater1"][href*="lnkPage"]'):
+        text = _clean(link.get_text(" ", strip=True))
+        if not text.isdigit():
+            continue
+        number = int(text)
+        match = re.search(r"__doPostBack\('([^']+)'", link.get("href", ""))
+        if number > current and match:
+            candidates.append((number, match.group(1)))
+    return min(candidates, key=lambda x: x[0]) if candidates else None
+
+
+def fetch_term(session: requests.Session, term: str, year: int) -> list[dict[str, Any]]:
+    start = f"01-01-{year}"
+    end = f"31-12-{year}" if year < date.today().year else date.today().strftime("%d-%m-%Y")
+    response = session.get(GOIR_URL, timeout=45)
+    soup = BeautifulSoup(response.text, "lxml")
+    search = {
+        "ctl00$ContentPlaceHolder1$DDLDeptname": "-1",
+        "ctl00$ContentPlaceHolder1$sectddl": "-1",
+        "ctl00$ContentPlaceHolder1$txtGoNo": "",
+        "ctl00$ContentPlaceHolder1$DDLGoType": "-1",
+        "ctl00$ContentPlaceHolder1$DdlGo_cat": "-1",
+        "ctl00$ContentPlaceHolder1$txtfrmdate": start,
+        "ctl00$ContentPlaceHolder1$txttodate": end,
+        "ctl00$ContentPlaceHolder1$fAmount": "",
+        "ctl00$ContentPlaceHolder1$tAmount": "",
+        "ctl00$ContentPlaceHolder1$txtSearchText": term,
+    }
+    data = {**_hidden(soup), **search, "ctl00$ContentPlaceHolder1$BtnSearch": "Search"}
+    response = session.post(GOIR_URL, data=data, timeout=60)
+    soup = BeautifulSoup(response.text, "lxml")
+    results = _parse_rows(soup)
+    current = 1
+    for _ in range(10):
+        nxt = _next_page(soup, current)
+        if not nxt:
+            break
+        current, target = nxt
+        data = {**_hidden(soup), **search, "__EVENTTARGET": target, "__EVENTARGUMENT": ""}
+        response = session.post(GOIR_URL, data=data, timeout=60)
+        soup = BeautifulSoup(response.text, "lxml")
+        results.extend(_parse_rows(soup))
+    return results
+
+
+def _has(text: str, term: str) -> bool:
+    return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text))
+
+
+def relevant(item: dict[str, Any]) -> bool:
+    title = item["title"].lower()
+    if any(_has(title, word) for word in EXCLUDE):
+        return False
+    return any(_has(title, word) for word in INCLUDE)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--since-year", type=int, default=2008)
+    parser.add_argument("--until-year", type=int, default=date.today().year)
+    args = parser.parse_args()
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    DATA.mkdir(parents=True, exist_ok=True)
+    existing_path = DATA / "policies.json"
+    existing: dict[str, dict[str, Any]] = {}
+    if existing_path.exists():
+        try:
+            payload = json.loads(existing_path.read_text(encoding="utf-8"))
+            existing = {x["id"]: x for x in payload.get("policies", [])}
+            LOG.info("Loaded %d existing policy records", len(existing))
+        except Exception as exc:  # noqa: BLE001
+            LOG.warning("Could not load existing policies: %s", exc)
+
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    found: dict[str, dict[str, Any]] = dict(existing)
+    terms_hit = 0
+
+    for year in range(args.since_year, args.until_year + 1):
+        LOG.info("Year %d", year)
+        for term in TERMS:
+            try:
+                rows = fetch_term(session, term, year)
+            except Exception as exc:  # noqa: BLE001
+                LOG.warning("  %s/%s failed: %s", year, term, exc)
+                continue
+            added = 0
+            for row in rows:
+                if not relevant(row):
+                    continue
+                if row["id"] not in found:
+                    found[row["id"]] = row
+                    added += 1
+            terms_hit += 1
+            LOG.info("  %-22s %3d rows, %3d new", term, len(rows), added)
+            time.sleep(0.1)
+
+    policies = sorted(found.values(), key=lambda x: (x.get("date", ""), x.get("id", "")), reverse=True)
+    payload = {
+        "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "source": "AP Government Orders Issue Register (GOIR)",
+        "total": len(policies),
+        "policies": policies,
+    }
+    existing_path.write_text(json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    latest = {
+        "generatedAt": payload["generatedAt"],
+        "source": payload["source"],
+        "total": payload["total"],
+        "policies": policies[:12],
+    }
+    (DATA / "policies-latest.json").write_text(
+        json.dumps(latest, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
+    LOG.info("Wrote %d policy records after %d searches", len(policies), terms_hit)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

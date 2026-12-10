@@ -37,6 +37,9 @@ jobs:
       - name: Rebuild scheme data from myScheme
         run: python scripts/build_data.py --workers 8
 
+      - name: Refresh current-year AP policies
+        run: python scripts/build_policies.py --since-year "$(date +%Y)"
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 

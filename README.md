@@ -1,8 +1,8 @@
 # AP Scheme Hub
 
-A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP.
+A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP — plus a separate searchable index of **AP Government Orders and policies** from GOIR.
 
-The included snapshot contains **826 schemes** — 54 Andhra Pradesh state schemes and 772 central schemes.
+The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008**.
 
 No backend, database, login or build server is required at runtime. Upload the `site/` folder to GitHub Pages, Netlify, Cloudflare Pages, Vercel or any static host.
 
@@ -13,6 +13,7 @@ No backend, database, login or build server is required at runtime. Upload the `
 - “Who it’s for” shortcuts for farmers, students, women, MSMEs, senior citizens and persons with disabilities
 - Scheme detail pages with benefits, eligibility, exclusions, application process, documents, FAQs and official references
 - Links back to the official **myScheme** record and eligibility checker
+- Separate **AP policies & orders** search built from the official AP GOIR portal, covering policies, scheme guidelines, subsidies and sanctions that are not on myScheme
 - Responsive layout for phone and desktop
 
 ## Host it
@@ -34,9 +35,10 @@ The site is published at:
 https://<user>.github.io/goischemes/
 ```
 
-The workflow runs **daily at 08:30 IST**, rebuilds `site/data/` from the official myScheme API,
-and deploys the result. It also deploys when you push to `main`. No commit of the generated
-data is required.
+The workflow runs **daily at 08:30 IST**, rebuilds the myScheme catalogue, refreshes the
+current-year AP GOIR policy index, and deploys the result. It also deploys when you push to
+`main`. The historical policy backfill is kept in `site/data/policies.json`; daily runs merge
+new current-year orders into it.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and
@@ -71,7 +73,15 @@ cd ap-scheme-hub
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -r requirements.txt
+
+# Rebuild myScheme catalogue
 python scripts/build_data.py
+
+# Full one-time AP GOIR backfill (can take several minutes)
+python scripts/build_policies.py --since-year 2008
+
+# Daily/current-year refresh after the first backfill
+python scripts/build_policies.py --since-year "$(date +%Y)"
 ```
 
 This rebuilds:
@@ -79,11 +89,15 @@ This rebuilds:
 ```text
 site/data/catalog.json
 site/data/schemes/<slug>.json
+site/data/policies.json
+site/data/policies-latest.json
 ```
 
-The script fetches AP state schemes and central schemes from the official myScheme API, then
-fetches each scheme’s detail, documents and FAQs. It uses a few concurrent workers and takes
-several minutes for the full catalogue.
+The myScheme script fetches AP state schemes and central schemes, then each scheme’s detail,
+documents and FAQs. The GOIR script searches the AP Government Orders Issue Register for
+policy, scheme, subsidy, yojana, programme, incentive, financial assistance and guideline
+orders. The generated policy data is merged, so a current-year refresh keeps the historical
+backfill.
 
 Quick test with only a few schemes:
 
@@ -108,16 +122,21 @@ After rebuilding, re-upload or redeploy the `site/` folder.
 site/
   index.html          # searchable catalogue
   scheme.html         # detail page shell
+  policies.html       # AP GOIR policy/order index
   about.html
   assets/
     styles.css
     app.js
     scheme.js
+    policies.js
   data/
     catalog.json      # summary catalogue
     schemes/*.json    # per-scheme detail records
+    policies.json     # AP GOIR policy/order index
+    policies-latest.json
 scripts/
-  build_data.py       # rebuilds data from myScheme
+  build_data.py       # rebuilds scheme data from myScheme
+  build_policies.py   # rebuilds AP GOIR policy/order data
 ```
 # goischemes
 # goischemes

@@ -174,7 +174,7 @@
     $("#art-central-count").textContent = data.centralCount.toLocaleString("en-IN");
 
     const updated = data.generatedAt ? new Date(data.generatedAt) : null;
-    $("#data-note").textContent = `${data.total.toLocaleString("en-IN")} schemes${updated ? ` · updated ${updated.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" })}` : ""}`;
+    $("#data-note").textContent = `${data.total.toLocaleString("en-IN")} schemes${updated ? ` · updated ${updated.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}` : ""}`;
 
     for (const el of $$("[data-count-for]")) {
       const key = el.dataset.countFor;
@@ -328,5 +328,34 @@
       console.error(error);
       $("#data-note").textContent = "Could not load the scheme catalogue.";
       $("#scheme-grid").innerHTML = '<div class="empty-state"><h3>Catalogue unavailable</h3><p>Check that data/catalog.json is present.</p></div>';
+    });
+
+  fetch("data/policies-latest.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((data) => {
+      const list = (data.policies || []).slice(0, 3);
+      if (data.total) $("#stat-policies").textContent = Number(data.total).toLocaleString("en-IN");
+      if (!list.length) return;
+      $("#policy-grid").innerHTML = list.map((p) => `
+        <article class="policy-card">
+          <div class="card-top">
+            <span class="badge ap">AP G.O.</span>
+            <span class="policy-date">${esc(p.date ? new Date(p.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "")}</span>
+          </div>
+          <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
+          <p class="card-dept">${esc(p.department || "Government of Andhra Pradesh")}</p>
+          <div class="policy-meta">
+            ${p.goNo ? `<span>${esc(p.goNo)}</span>` : ""}
+            ${p.category ? `<span>${esc(p.category)}</span>` : ""}
+          </div>
+          <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open G.O. PDF →</a>
+        </article>`).join("");
+    })
+    .catch(() => {
+      const section = document.querySelector(".policy-preview");
+      if (section) section.hidden = true;
     });
 })();

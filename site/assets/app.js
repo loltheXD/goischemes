@@ -17,6 +17,24 @@
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+  // The policy preview renders after the first paint and pushes the
+  // catalogue down, so a hash jump made at load time can land in the
+  // wrong place. Re-align once both data sources have rendered.
+  let hashRequested = Boolean(window.location.hash);
+
+  function alignToHash() {
+    if (!hashRequested || !window.location.hash) return;
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    const target = id ? document.getElementById(id) : null;
+    if (!target) return;
+    const root = document.documentElement;
+    const previous = root.style.scrollBehavior;
+    root.style.scrollBehavior = "auto";
+    target.scrollIntoView({ block: "start" });
+    root.style.scrollBehavior = previous;
+  }
+
   const esc = (value) => String(value ?? "")
     .replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
     .replaceAll('"', "&quot;").replaceAll("'", "&#039;");
@@ -315,6 +333,15 @@
     });
   }
 
+  let pendingSources = 2;
+  function sourceSettled() {
+    pendingSources -= 1;
+    if (pendingSources > 0) return;
+    requestAnimationFrame(() => requestAnimationFrame(alignToHash));
+  }
+
+  window.addEventListener("hashchange", () => { hashRequested = true; });
+
   fetch("data/catalog.json")
     .then((response) => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -328,7 +355,8 @@
       console.error(error);
       $("#data-note").textContent = "Could not load the scheme catalogue.";
       $("#scheme-grid").innerHTML = '<div class="empty-state"><h3>Catalogue unavailable</h3><p>Check that data/catalog.json is present.</p></div>';
-    });
+    })
+    .finally(sourceSettled);
 
   fetch("data/policies-latest.json")
     .then((response) => {
@@ -357,5 +385,6 @@
     .catch(() => {
       const section = document.querySelector(".policy-preview");
       if (section) section.hidden = true;
-    });
+    })
+    .finally(sourceSettled);
 })();

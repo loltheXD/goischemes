@@ -20,7 +20,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -39,6 +39,10 @@ jobs:
 
       - name: Refresh current-year AP policies
         run: python scripts/build_policies.py --since-year "$(date +%Y)"
+
+      - name: Refresh recent central gazettes
+        continue-on-error: true
+        run: python scripts/build_central_policies.py --months-back 2
 
       - name: Configure Pages
         uses: actions/configure-pages@v5

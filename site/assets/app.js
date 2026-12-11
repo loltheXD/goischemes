@@ -18,9 +18,9 @@
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => Array.from(document.querySelectorAll(selector));
 
-  // The policy preview renders after the first paint and pushes the
+  // The policy previews render after the first paint and push the
   // catalogue down, so a hash jump made at load time can land in the
-  // wrong place. Re-align once both data sources have rendered.
+  // wrong place. Re-align once all data sources have rendered.
   let hashRequested = Boolean(window.location.hash);
 
   function alignToHash() {
@@ -333,7 +333,7 @@
     });
   }
 
-  let pendingSources = 2;
+  let pendingSources = 3;
   function sourceSettled() {
     pendingSources -= 1;
     if (pendingSources > 0) return;
@@ -384,6 +384,36 @@
     })
     .catch(() => {
       const section = document.querySelector(".policy-preview");
+      if (section) section.hidden = true;
+    })
+    .finally(sourceSettled);
+
+  fetch("data/central-policies-latest.json")
+    .then((response) => {
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    })
+    .then((data) => {
+      const list = (data.policies || []).slice(0, 3);
+      if (data.total) $("#stat-central-policies").textContent = Number(data.total).toLocaleString("en-IN");
+      if (!list.length) return;
+      $("#central-policy-grid").innerHTML = list.map((p) => `
+        <article class="policy-card">
+          <div class="card-top">
+            <span class="badge central">Central Order</span>
+            <span class="policy-date">${esc(p.date ? new Date(p.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "")}</span>
+          </div>
+          <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
+          <p class="card-dept">${esc(p.department || "Government of India")}</p>
+          <div class="policy-meta">
+            ${p.goNo ? `<span>${esc(p.goNo)}</span>` : ""}
+            ${p.category ? `<span>${esc(p.category)}</span>` : ""}
+          </div>
+          <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open gazette PDF →</a>
+        </article>`).join("");
+    })
+    .catch(() => {
+      const section = document.querySelector(".central-preview");
       if (section) section.hidden = true;
     })
     .finally(sourceSettled);

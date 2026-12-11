@@ -2,6 +2,13 @@
   "use strict";
 
   const PAGE_SIZE = 24;
+  const script = document.currentScript;
+  const DATA_URL = script?.dataset.json || "data/policies.json";
+  const IS_CENTRAL = script?.dataset.govt === "central";
+  const BADGE_TEXT = IS_CENTRAL ? "Central Order" : "AP G.O.";
+  const BADGE_CLASS = IS_CENTRAL ? "central" : "ap";
+  const FALLBACK_DEPT = IS_CENTRAL ? "Government of India" : "Government of Andhra Pradesh";
+  const LINK_TEXT = IS_CENTRAL ? "Open gazette PDF →" : "Open G.O. PDF →";
   const state = { all: [], filtered: [], visible: PAGE_SIZE, search: "", year: "", dept: "", sort: "newest" };
   const $ = (s) => document.querySelector(s);
   const $$ = (s) => Array.from(document.querySelectorAll(s));
@@ -23,7 +30,8 @@
 
   function matches(p, query) {
     if (!query) return true;
-    return [p.title, p.department, p.goNo, p.category, p.section].join(" ").toLowerCase().includes(query.toLowerCase());
+    return [p.title, p.department, p.ministry, p.office, p.goNo, p.category, p.section]
+      .filter(Boolean).join(" ").toLowerCase().includes(query.toLowerCase());
   }
 
   function apply() {
@@ -48,17 +56,17 @@
     $("#policy-list").innerHTML = list.map((p) => `
       <article class="policy-card">
         <div class="card-top">
-          <span class="badge ap">AP G.O.</span>
+          <span class="badge ${BADGE_CLASS}">${esc(BADGE_TEXT)}</span>
           <span class="policy-date">${esc(dateLabel(p.date))}</span>
         </div>
         <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
-        <p class="card-dept">${esc(p.department || "Government of Andhra Pradesh")}</p>
+        <p class="card-dept">${esc(p.department || FALLBACK_DEPT)}</p>
         <div class="policy-meta">
           ${p.goNo ? `<span>${esc(p.goNo)}</span>` : ""}
           ${p.category ? `<span>${esc(p.category)}</span>` : ""}
           ${amountLabel(p.amount) ? `<span>${esc(amountLabel(p.amount))}</span>` : ""}
         </div>
-        <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open G.O. PDF →</a>
+        <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(LINK_TEXT)}</a>
       </article>`).join("");
     $("#policy-empty").hidden = state.filtered.length !== 0;
     $("#policy-list").hidden = state.filtered.length === 0;
@@ -147,7 +155,7 @@
     });
   }
 
-  fetch("data/policies.json")
+  fetch(DATA_URL)
     .then((r) => { if (!r.ok) throw new Error(`HTTP ${r.status}`); return r.json(); })
     .then((data) => { setup(data); bind(); })
     .catch((err) => {

@@ -1,8 +1,8 @@
 # AP Scheme Hub
 
-A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP — plus a separate searchable index of **AP Government Orders and policies** from GOIR.
+A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP — plus separate searchable indexes of **AP Government Orders** from GOIR and **central gazette notifications** from the eGazette of India.
 
-The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008**.
+The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008** and a central policy/gazette index with **3,000+ records covering 2014 onwards**.
 
 No backend, database, login or build server is required at runtime. Upload the `site/` folder to GitHub Pages, Netlify, Cloudflare Pages, Vercel or any static host.
 
@@ -14,6 +14,7 @@ No backend, database, login or build server is required at runtime. Upload the `
 - Scheme detail pages with benefits, eligibility, exclusions, application process, documents, FAQs and official references
 - Links back to the official **myScheme** record and eligibility checker
 - Separate **AP policies & orders** search built from the official AP GOIR portal, covering policies, scheme guidelines, subsidies and sanctions that are not on myScheme
+- Separate **central policies & orders** search built from the eGazette of India, covering central scheme guidelines, policies and gazette notifications
 - Responsive layout for phone and desktop
 
 ## Host it
@@ -36,9 +37,10 @@ https://<user>.github.io/goischemes/
 ```
 
 The workflow runs **daily at 08:30 IST**, rebuilds the myScheme catalogue, refreshes the
-current-year AP GOIR policy index, and deploys the result. It also deploys when you push to
-`main`. The historical policy backfill is kept in `site/data/policies.json`; daily runs merge
-new current-year orders into it.
+current-year AP GOIR and central eGazette policy indexes, and deploys the result. It also
+deploys when you push to `main`. The historical backfill is kept in
+`site/data/policies.json` and `site/data/central-policies.json`; daily runs merge new
+current-year orders into them.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and
@@ -82,6 +84,12 @@ python scripts/build_policies.py --since-year 2008
 
 # Daily/current-year refresh after the first backfill
 python scripts/build_policies.py --since-year "$(date +%Y)"
+
+# Full one-time central eGazette backfill (2014 onwards; can take ~1.5 hours)
+python scripts/build_central_policies.py --from 2014-01 --to 2026-12
+
+# Daily refresh: current month plus the previous month
+python scripts/build_central_policies.py --months-back 2
 ```
 
 This rebuilds:
@@ -91,13 +99,18 @@ site/data/catalog.json
 site/data/schemes/<slug>.json
 site/data/policies.json
 site/data/policies-latest.json
+site/data/central-policies.json
+site/data/central-policies-latest.json
 ```
 
 The myScheme script fetches AP state schemes and central schemes, then each scheme’s detail,
 documents and FAQs. The GOIR script searches the AP Government Orders Issue Register for
 policy, scheme, subsidy, yojana, programme, incentive, financial assistance and guideline
-orders. The generated policy data is merged, so a current-year refresh keeps the historical
-backfill.
+orders. The eGazette script walks the official publish-date listing month by month and keeps
+Central Government gazettes whose subjects match policy, scheme, subsidy, guideline and
+welfare terms. Both indexes merge with their existing data, so a current-month refresh keeps
+the historical backfill. The central index starts at 2014, the earliest year with usable
+eGazette PDF links; 2014–2019 rows use the numeric PDF ID shown on the listing page.
 
 Quick test with only a few schemes:
 
@@ -123,6 +136,7 @@ site/
   index.html          # searchable catalogue
   scheme.html         # detail page shell
   policies.html       # AP GOIR policy/order index
+  central-policies.html # central eGazette policy/order index
   about.html
   assets/
     styles.css
@@ -134,9 +148,12 @@ site/
     schemes/*.json    # per-scheme detail records
     policies.json     # AP GOIR policy/order index
     policies-latest.json
+    central-policies.json # central eGazette policy/order index
+    central-policies-latest.json
 scripts/
   build_data.py       # rebuilds scheme data from myScheme
   build_policies.py   # rebuilds AP GOIR policy/order data
+  build_central_policies.py # rebuilds central eGazette policy/order data
 ```
 # goischemes
 # goischemes

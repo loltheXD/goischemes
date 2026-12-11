@@ -97,7 +97,7 @@ button { cursor: pointer; }
 .art-card-two { right: 0; bottom: 35px; transform: rotate(5deg); }
 .art-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--green); margin-bottom: 11px; }
 .art-dot.gold { background: var(--gold); }
-.stat-strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid #d8e6db; padding: 18px 0 24px; gap: 12px; }
+.stat-strip { display: grid; grid-template-columns: repeat(5, 1fr); border-top: 1px solid #d8e6db; padding: 18px 0 24px; gap: 12px; }
 .stat { display: flex; flex-direction: column; }
 .stat strong { font-size: 22px; letter-spacing: -.02em; }
 .stat span { color: var(--muted); font-size: 12px; }

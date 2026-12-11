@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Central policies & orders — AP Scheme Hub</title>
+  <meta name="description" content="Search central government policies, scheme guidelines, gazette notifications, subsidies and sanctions from the eGazette of India.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="AP Scheme Hub home">
+        <img src="favicon.svg" alt="" width="42" height="42">
+        <span class="brand-text"><strong>AP Scheme Hub</strong><small>Andhra Pradesh + Central schemes</small></span>
+      </a>
+      <button class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">☰</button>
+      <nav class="site-nav" id="site-nav">
+        <a href="index.html#schemes">Browse schemes</a>
+        <a href="index.html#personas">Who it’s for</a>
+        <a href="policies.html">AP policies</a>
+        <a href="central-policies.html">Central policies</a>
+        <a href="about.html">About</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero" style="background: linear-gradient(135deg,#f3f9f1,#fff 60%,#eef7ef);">
+      <div class="container" style="padding: 58px 0 40px;">
+        <p class="eyebrow">eGazette of India · Union Government</p>
+        <h1 style="font-size: clamp(38px, 5vw, 62px);">Central policies & orders.</h1>
+        <p class="hero-lede" style="margin-top: 14px;">
+          Search central government gazette notifications covering policies, scheme guidelines,
+          subsidies, incentives and financial sanctions. This is the central layer myScheme does not cover.
+        </p>
+        <form class="search-form" id="policy-search-form" role="search" style="margin-top: 22px;">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input id="policy-search" type="search" placeholder="Search scheme, subsidy, scholarship, MSME, policy, gazette ID…" autocomplete="off">
+          <button type="submit">Search</button>
+        </form>
+        <div class="try-row">
+          <span>Try:</span>
+          <button class="text-chip" data-policy-term="scheme">scheme</button>
+          <button class="text-chip" data-policy-term="subsidy">subsidy</button>
+          <button class="text-chip" data-policy-term="scholarship">scholarship</button>
+          <button class="text-chip" data-policy-term="MSME">MSME</button>
+          <button class="text-chip" data-policy-term="pension">pension</button>
+          <button class="text-chip" data-policy-term="policy">policy</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="section browse" style="padding-top: 34px;">
+      <div class="container">
+        <div class="section-head browse-head">
+          <div>
+            <p class="eyebrow">The central index</p>
+            <h2>Search central orders</h2>
+          </div>
+          <p class="section-note" id="policy-data-note">Loading…</p>
+        </div>
+
+        <div class="policy-toolbar">
+          <div>
+            <label for="policy-year">Year</label>
+            <select id="policy-year"><option value="">All years</option></select>
+          </div>
+          <div>
+            <label for="policy-dept">Ministry / department</label>
+            <select id="policy-dept"><option value="">All departments</option></select>
+          </div>
+          <div>
+            <label for="policy-sort">Sort</label>
+            <select id="policy-sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+            </select>
+          </div>
+          <button class="link-button" id="policy-clear" type="button">Clear filters</button>
+        </div>
+
+        <div class="results-toolbar">
+          <p id="policy-count" aria-live="polite">Loading…</p>
+        </div>
+        <div class="policy-grid" id="policy-list"></div>
+        <div class="empty-state" id="policy-empty" hidden>
+          <div class="empty-mark">⌕</div>
+          <h3>No orders match that search</h3>
+          <p>Try a shorter term or clear the filters.</p>
+          <button class="button" id="policy-empty-clear">Clear filters</button>
+        </div>
+        <div class="load-wrap"><button class="button secondary" id="policy-load-more" hidden>Load more orders</button></div>
+      </div>
+    </section>
+
+    <section class="source-band">
+      <div class="container source-inner">
+        <div>
+          <p class="eyebrow">Source</p>
+          <h2>Official gazette links.</h2>
+          <p>
+            Every record links to the PDF on the eGazette of India. The index is filtered to
+            policy, scheme, subsidy and guideline notifications — not routine transfers,
+            postings or individual service matters. The index covers 2014 onwards, where
+            eGazette provides stable gazette IDs and PDF links.
+          </p>
+          <p><a href="policies.html">Browse AP policies & orders →</a></p>
+        </div>
+        <a class="button" href="https://egazette.gov.in/" target="_blank" rel="noopener">Open eGazette ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div><strong>AP Scheme Hub</strong><p>AP + central schemes for people in Andhra Pradesh.</p></div>
+      <div class="footer-links">
+        <a href="index.html#schemes">Browse schemes</a>
+        <a href="policies.html">AP policies</a>
+        <a href="central-policies.html">Central policies</a>
+        <a href="about.html">About & sources</a>
+      </div>
+    </div>
+    <div class="container fineprint">
+      Independent informational guide. Not affiliated with the Government of Andhra Pradesh or
+      Government of India. Always verify the original gazette notification before acting.
+    </div>
+  </footer>
+
+  <script src="assets/policies.js" data-json="data/central-policies.json" data-govt="central"></script>
+</body>
+</html>

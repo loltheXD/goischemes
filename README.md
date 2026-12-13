@@ -1,8 +1,8 @@
 # AP Scheme Hub
 
-A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP — plus separate searchable indexes of **AP Government Orders** from GOIR and **central gazette notifications** from the eGazette of India.
+A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP — plus separate searchable indexes of **AP Government Orders** from GOIR and **central policies** from the eGazette of India and PIB.
 
-The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008** and a central policy/gazette index with **3,000+ records covering 2014 onwards**.
+The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008** and a central policy index with **17,000+ gazette notifications and PIB releases covering 2014 onwards**.
 
 No backend, database, login or build server is required at runtime. Upload the `site/` folder to GitHub Pages, Netlify, Cloudflare Pages, Vercel or any static host.
 
@@ -14,7 +14,7 @@ No backend, database, login or build server is required at runtime. Upload the `
 - Scheme detail pages with benefits, eligibility, exclusions, application process, documents, FAQs and official references
 - Links back to the official **myScheme** record and eligibility checker
 - Separate **AP policies & orders** search built from the official AP GOIR portal, covering policies, scheme guidelines, subsidies and sanctions that are not on myScheme
-- Separate **central policies & orders** search built from the eGazette of India, covering central scheme guidelines, policies and gazette notifications
+- Separate **central policies & orders** search built from the eGazette of India and PIB, covering central scheme guidelines, gazette notifications, cabinet approvals and policy announcements
 - Responsive layout for phone and desktop
 
 ## Host it
@@ -37,10 +37,10 @@ https://<user>.github.io/goischemes/
 ```
 
 The workflow runs **daily at 08:30 IST**, rebuilds the myScheme catalogue, refreshes the
-current-year AP GOIR and central eGazette policy indexes, and deploys the result. It also
-deploys when you push to `main`. The historical backfill is kept in
-`site/data/policies.json` and `site/data/central-policies.json`; daily runs merge new
-current-year orders into them.
+last 45 days of AP GOIR, the last two months of eGazette gazettes, and the last two days of
+PIB releases, then deploys the result. It also deploys when you push to `main`. Historical
+data is kept in `site/data/policies.json`, `site/data/central-policies.json` and
+`site/data/central-pib.json`; daily runs merge new records into them.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and
@@ -83,13 +83,20 @@ python scripts/build_data.py
 python scripts/build_policies.py --since-year 2008
 
 # Daily/current-year refresh after the first backfill
-python scripts/build_policies.py --since-year "$(date +%Y)"
+python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45
 
 # Full one-time central eGazette backfill (2014 onwards; can take ~1.5 hours)
 python scripts/build_central_policies.py --from 2014-01 --to 2026-12
 
 # Daily refresh: current month plus the previous month
 python scripts/build_central_policies.py --months-back 2
+
+# Full one-time PIB backfill (2017 onwards; can take ~1 hour)
+python scripts/build_central_pib.py --from 2017-01-01 --to 2026-12-31
+
+# Daily refresh: today plus yesterday, then merge both central sources
+python scripts/build_central_pib.py --days-back 2
+python scripts/merge_central.py
 ```
 
 This rebuilds:
@@ -101,6 +108,7 @@ site/data/policies.json
 site/data/policies-latest.json
 site/data/central-policies.json
 site/data/central-policies-latest.json
+site/data/central-pib.json
 ```
 
 The myScheme script fetches AP state schemes and central schemes, then each scheme’s detail,
@@ -108,9 +116,12 @@ documents and FAQs. The GOIR script searches the AP Government Orders Issue Regi
 policy, scheme, subsidy, yojana, programme, incentive, financial assistance and guideline
 orders. The eGazette script walks the official publish-date listing month by month and keeps
 Central Government gazettes whose subjects match policy, scheme, subsidy, guideline and
-welfare terms. Both indexes merge with their existing data, so a current-month refresh keeps
-the historical backfill. The central index starts at 2014, the earliest year with usable
-eGazette PDF links; 2014–2019 rows use the numeric PDF ID shown on the listing page.
+welfare terms. The PIB script walks the date-filtered PIB release listing and keeps scheme,
+policy, cabinet-approval and welfare announcements that never appear in the gazette.
+`merge_central.py` combines the two central sources. All indexes merge with their existing
+data, so a current-month refresh keeps the historical backfill. The central index starts at
+2014, the earliest year with usable eGazette PDF links; 2014–2019 rows use the numeric PDF ID
+shown on the listing page. PIB releases cover 2017 onwards.
 
 Quick test with only a few schemes:
 
@@ -148,12 +159,15 @@ site/
     schemes/*.json    # per-scheme detail records
     policies.json     # AP GOIR policy/order index
     policies-latest.json
-    central-policies.json # central eGazette policy/order index
+    central-policies.json # merged central eGazette + PIB index
     central-policies-latest.json
+    central-pib.json  # PIB policy releases
 scripts/
   build_data.py       # rebuilds scheme data from myScheme
   build_policies.py   # rebuilds AP GOIR policy/order data
-  build_central_policies.py # rebuilds central eGazette policy/order data
+  build_central_policies.py # rebuilds eGazette policy/order data
+  build_central_pib.py # rebuilds PIB policy release data
+  merge_central.py    # merges eGazette and PIB into the central index
 ```
 # goischemes
 # goischemes

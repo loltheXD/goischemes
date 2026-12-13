@@ -53,21 +53,27 @@
     $("#policy-count").textContent = state.filtered.length
       ? `Showing ${list.length} of ${state.filtered.length.toLocaleString("en-IN")} orders`
       : "No orders found";
-    $("#policy-list").innerHTML = list.map((p) => `
+    $("#policy-list").innerHTML = list.map((p) => {
+      const isPib = p.source === "PIB";
+      const badge = isPib ? "PIB Release" : BADGE_TEXT;
+      const link = isPib ? "Open PIB release →" : LINK_TEXT;
+      const dept = p.department || (isPib ? "Press Information Bureau" : FALLBACK_DEPT);
+      return `
       <article class="policy-card">
         <div class="card-top">
-          <span class="badge ${BADGE_CLASS}">${esc(BADGE_TEXT)}</span>
+          <span class="badge ${BADGE_CLASS}">${esc(badge)}</span>
           <span class="policy-date">${esc(dateLabel(p.date))}</span>
         </div>
         <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
-        <p class="card-dept">${esc(p.department || FALLBACK_DEPT)}</p>
+        <p class="card-dept">${esc(dept)}</p>
         <div class="policy-meta">
           ${p.goNo ? `<span>${esc(p.goNo)}</span>` : ""}
           ${p.category ? `<span>${esc(p.category)}</span>` : ""}
           ${amountLabel(p.amount) ? `<span>${esc(amountLabel(p.amount))}</span>` : ""}
         </div>
-        <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(LINK_TEXT)}</a>
-      </article>`).join("");
+        <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(link)}</a>
+      </article>`;
+    }).join("");
     $("#policy-empty").hidden = state.filtered.length !== 0;
     $("#policy-list").hidden = state.filtered.length === 0;
     $("#policy-load-more").hidden = list.length >= state.filtered.length;

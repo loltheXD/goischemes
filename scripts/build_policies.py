@@ -16,7 +16,7 @@ import json
 import logging
 import re
 import time
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -148,9 +148,15 @@ def _next_page(soup: BeautifulSoup, current: int) -> tuple[int, str] | None:
     return min(candidates, key=lambda x: x[0]) if candidates else None
 
 
-def fetch_term(session: requests.Session, term: str, year: int) -> list[dict[str, Any]]:
-    start = f"01-01-{year}"
-    end = f"31-12-{year}" if year < date.today().year else date.today().strftime("%d-%m-%Y")
+def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -> list[dict[str, Any]]:
+    if days:
+        end_dt = date.today()
+        start_dt = end_dt - timedelta(days=days)
+        start = start_dt.strftime("%d-%m-%Y")
+        end = end_dt.strftime("%d-%m-%Y")
+    else:
+        start = f"01-01-{year}"
+        end = f"31-12-{year}" if year < date.today().year else date.today().strftime("%d-%m-%Y")
     response = session.get(GOIR_URL, timeout=45)
     soup = BeautifulSoup(response.text, "lxml")
     search = {
@@ -197,6 +203,8 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--since-year", type=int, default=2008)
     parser.add_argument("--until-year", type=int, default=date.today().year)
+    parser.add_argument("--recent-days", type=int, default=0,
+                        help="Scan only the last N days (for daily refreshes) instead of the full year")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -216,11 +224,11 @@ def main() -> int:
     found: dict[str, dict[str, Any]] = dict(existing)
     terms_hit = 0
 
-    for year in range(args.since_year, args.until_year + 1):
+    for year in ([date.today().year] if args.recent_days else range(args.since_year, args.until_year + 1)):
         LOG.info("Year %d", year)
         for term in TERMS:
             try:
-                rows = fetch_term(session, term, year)
+                rows = fetch_term(session, term, year, args.recent_days)
             except Exception as exc:  # noqa: BLE001
                 LOG.warning("  %s/%s failed: %s", year, term, exc)
                 continue

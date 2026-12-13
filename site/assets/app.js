@@ -397,20 +397,23 @@
       const list = (data.policies || []).slice(0, 3);
       if (data.total) $("#stat-central-policies").textContent = Number(data.total).toLocaleString("en-IN");
       if (!list.length) return;
-      $("#central-policy-grid").innerHTML = list.map((p) => `
+      $("#central-policy-grid").innerHTML = list.map((p) => {
+        const isPib = p.source === "PIB";
+        return `
         <article class="policy-card">
           <div class="card-top">
-            <span class="badge central">Central Order</span>
+            <span class="badge central">${isPib ? "PIB Release" : "Central Order"}</span>
             <span class="policy-date">${esc(p.date ? new Date(p.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "")}</span>
           </div>
           <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
-          <p class="card-dept">${esc(p.department || "Government of India")}</p>
+          <p class="card-dept">${esc(p.department || (isPib ? "Press Information Bureau" : "Government of India"))}</p>
           <div class="policy-meta">
             ${p.goNo ? `<span>${esc(p.goNo)}</span>` : ""}
             ${p.category ? `<span>${esc(p.category)}</span>` : ""}
           </div>
-          <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">Open gazette PDF →</a>
-        </article>`).join("");
+          <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${isPib ? "Open PIB release →" : "Open gazette PDF →"}</a>
+        </article>`;
+      }).join("");
     })
     .catch(() => {
       const section = document.querySelector(".central-preview");

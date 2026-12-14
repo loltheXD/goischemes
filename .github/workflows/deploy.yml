@@ -2,8 +2,11 @@ name: Update schemes and deploy
 
 on:
   schedule:
-    # 08:30 IST every day
-    - cron: "0 3 * * *"
+    # 08:45, 14:45 and 20:45 IST. Staggered off the top of the hour because
+    # GitHub's scheduler is heavily congested at :00.
+    - cron: "15 3 * * *"
+    - cron: "15 9 * * *"
+    - cron: "15 15 * * *"
   workflow_dispatch:
   push:
     branches: ["main"]
@@ -21,6 +24,9 @@ jobs:
   build:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -35,9 +41,11 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Rebuild scheme data from myScheme
+        continue-on-error: true
         run: python scripts/build_data.py --workers 8
 
       - name: Refresh current-year AP policies
+        continue-on-error: true
         run: python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45
 
       - name: Refresh recent central gazettes
@@ -60,4 +68,5 @@ jobs:
           path: site
 
       - name: Deploy to GitHub Pages
+        id: deployment
         uses: actions/deploy-pages@v4

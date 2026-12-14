@@ -115,7 +115,11 @@
     const depts = [...new Set(state.all.map((p) => p.department).filter(Boolean))].sort();
     for (const y of years) $("#policy-year").insertAdjacentHTML("beforeend", `<option value="${esc(y)}">${esc(y)}</option>`);
     for (const d of depts) $("#policy-dept").insertAdjacentHTML("beforeend", `<option value="${esc(d)}">${esc(d)}</option>`);
-    $("#policy-data-note").textContent = `${state.all.length.toLocaleString("en-IN")} policy/order records · ${years[years.length - 1] || ""}–${years[0] || ""}`;
+    const refreshed = data.generatedAt ? new Date(data.generatedAt) : null;
+    const stamp = refreshed && !Number.isNaN(refreshed.getTime())
+      ? ` · refreshed ${refreshed.toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" })}`
+      : "";
+    $("#policy-data-note").textContent = `${state.all.length.toLocaleString("en-IN")} policy/order records · ${years[years.length - 1] || ""}–${years[0] || ""}${stamp}`;
     readUrl();
     $("#policy-search").value = state.search;
     if (state.year) $("#policy-year").value = state.year;

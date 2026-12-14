@@ -36,7 +36,7 @@ The site is published at:
 https://<user>.github.io/goischemes/
 ```
 
-The workflow runs **daily at 08:30 IST**, rebuilds the myScheme catalogue, refreshes the
+The workflow is scheduled at **08:30, 14:30 and 20:30 IST**, rebuilds the myScheme catalogue, refreshes the
 last 45 days of AP GOIR, the last two months of eGazette gazettes, and the last two days of
 PIB releases, then deploys the result. It also deploys when you push to `main`. Historical
 data is kept in `site/data/policies.json`, `site/data/central-policies.json` and

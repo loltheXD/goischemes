@@ -176,7 +176,7 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
     soup = BeautifulSoup(response.text, "lxml")
     results = _parse_rows(soup)
     current = 1
-    for _ in range(10):
+    for _ in range(200):
         nxt = _next_page(soup, current)
         if not nxt:
             break

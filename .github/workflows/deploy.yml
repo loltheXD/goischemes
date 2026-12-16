@@ -2,11 +2,9 @@ name: Update schemes and deploy
 
 on:
   schedule:
-    # 08:45, 14:45 and 20:45 IST. Staggered off the top of the hour because
-    # GitHub's scheduler is heavily congested at :00.
+    # 08:45 IST daily. Full rebuild: myScheme + policies.
+    # Policy-only refreshes run hourly in policies.yml.
     - cron: "15 3 * * *"
-    - cron: "15 9 * * *"
-    - cron: "15 15 * * *"
   workflow_dispatch:
   push:
     branches: ["main"]

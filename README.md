@@ -36,11 +36,12 @@ The site is published at:
 https://<user>.github.io/goischemes/
 ```
 
-The workflow is scheduled at **08:30, 14:30 and 20:30 IST**, rebuilds the myScheme catalogue, refreshes the
-last 45 days of AP GOIR, the last two months of eGazette gazettes, and the last two days of
-PIB releases, then deploys the result. It also deploys when you push to `main`. Historical
-data is kept in `site/data/policies.json`, `site/data/central-policies.json` and
-`site/data/central-pib.json`; daily runs merge new records into them.
+The full workflow is scheduled daily at **08:45 IST** (myScheme catalogue rebuild + all policy
+sources). A lightweight **Refresh policies and deploy** workflow runs hourly at :15, refreshing
+AP GOIR (last 45 days), eGazette (last two months) and PIB (last two days) without rebuilding
+myScheme. Both deploy when you push to `main`. Historical data is kept in
+`site/data/policies.json`, `site/data/central-policies.json` and `site/data/central-pib.json`;
+runs merge new records into them.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and

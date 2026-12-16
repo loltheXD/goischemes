@@ -39,9 +39,11 @@ https://<user>.github.io/goischemes/
 The full workflow is scheduled daily at **08:45 IST** (myScheme catalogue rebuild + all policy
 sources). A lightweight **Refresh policies and deploy** workflow runs hourly at :15, refreshing
 AP GOIR (last 45 days), eGazette (last two months) and PIB (last two days) without rebuilding
-myScheme. Both deploy when you push to `main`. Historical data is kept in
+myScheme. The full workflow commits the refreshed scheme catalogue back to the repo so the
+hourly deploys keep it current. Both deploy when you push to `main`. Historical data is kept in
 `site/data/policies.json`, `site/data/central-policies.json` and `site/data/central-pib.json`;
-runs merge new records into them.
+runs merge new records into them. Every page footer shows the site version and last workflow
+run time.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and
@@ -110,6 +112,8 @@ site/data/policies-latest.json
 site/data/central-policies.json
 site/data/central-policies-latest.json
 site/data/central-pib.json
+site/data/site-meta.json
+site/data/schemes/<slug>.json
 ```
 
 The myScheme script fetches AP state schemes and central schemes, then each scheme’s detail,
@@ -155,6 +159,7 @@ site/
     app.js
     scheme.js
     policies.js
+    meta.js           # fills footer version + last run from site-meta.json
   data/
     catalog.json      # summary catalogue
     schemes/*.json    # per-scheme detail records
@@ -163,12 +168,15 @@ site/
     central-policies.json # merged central eGazette + PIB index
     central-policies-latest.json
     central-pib.json  # PIB policy releases
+    site-meta.json    # generated version + last run
 scripts/
   build_data.py       # rebuilds scheme data from myScheme
   build_policies.py   # rebuilds AP GOIR policy/order data
   build_central_policies.py # rebuilds eGazette policy/order data
   build_central_pib.py # rebuilds PIB policy release data
+  write_meta.py       # writes site-meta.json (version + last run)
   merge_central.py    # merges eGazette and PIB into the central index
+VERSION               # site version shown in the footer
 ```
 # goischemes
 # goischemes

@@ -364,15 +364,30 @@ def main() -> int:
                 print(f"  {index}/{len(slugs)}")
 
     details.sort(key=lambda x: (x["level"] != "Andhra Pradesh", x["name"].lower()))
+    summaries = [summary(d) for d in details]
+    catalog_path = DATA / "catalog.json"
+    if not args.limit and catalog_path.exists():
+        try:
+            old_payload = json.loads(catalog_path.read_text(encoding="utf-8"))
+            old_schemes = old_payload.get("schemes", [])
+            new_by_slug = {item["slug"]: item for item in summaries}
+            merged = [new_by_slug.get(item.get("slug"), item) for item in old_schemes]
+            seen = {item.get("slug") for item in old_schemes}
+            merged.extend(item for item in summaries if item["slug"] not in seen)
+            merged.sort(key=lambda x: (x.get("level") != "Andhra Pradesh", (x.get("name") or "").lower()))
+            summaries = merged
+            print(f"Kept {len(old_schemes)} existing catalogue entries; merged to {len(summaries)}")
+        except Exception as exc:  # noqa: BLE001
+            print(f"Could not merge existing catalogue: {exc}")
     catalog = {
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "source": "myScheme (Government of India)",
-        "total": len(details),
-        "apCount": sum(1 for d in details if d["level"] == "Andhra Pradesh"),
-        "centralCount": sum(1 for d in details if d["level"] == "Central"),
-        "schemes": [summary(d) for d in details],
+        "total": len(summaries),
+        "apCount": sum(1 for d in summaries if d["level"] == "Andhra Pradesh"),
+        "centralCount": sum(1 for d in summaries if d["level"] == "Central"),
+        "schemes": summaries,
     }
-    (DATA / "catalog.json").write_text(
+    catalog_path.write_text(
         json.dumps(catalog, ensure_ascii=False, separators=(",", ":")),
         encoding="utf-8",
     )

@@ -248,6 +248,7 @@ select:focus, input:focus { border-color: #6fa984; box-shadow: 0 0 0 3px rgba(22
 .footer-links { display: flex; gap: 18px; flex-wrap: wrap; }
 .footer-links a { text-decoration: none; color: var(--green-2); font-weight: 700; }
 .fineprint { border-top: 1px solid var(--line); margin-top: 23px; padding-top: 16px; font-size: 11px; line-height: 1.55; }
+.site-meta { margin-top: 7px; font-size: 11px; color: var(--muted); }
 
 @media (max-width: 980px) {
   .hero-inner { grid-template-columns: 1fr; padding-top: 52px; }

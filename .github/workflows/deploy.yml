@@ -58,7 +58,12 @@ jobs:
 
       - name: Refresh current-year AP policies
         continue-on-error: true
-        run: python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45
+        run: |
+          for attempt in 1 2 3; do
+            python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45 && exit 0
+            sleep 20
+          done
+          exit 1
 
       - name: Refresh recent central gazettes
         continue-on-error: true

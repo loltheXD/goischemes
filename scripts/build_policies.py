@@ -227,10 +227,15 @@ def main() -> int:
     for year in ([date.today().year] if args.recent_days else range(args.since_year, args.until_year + 1)):
         LOG.info("Year %d", year)
         for term in TERMS:
-            try:
-                rows = fetch_term(session, term, year, args.recent_days)
-            except Exception as exc:  # noqa: BLE001
-                LOG.warning("  %s/%s failed: %s", year, term, exc)
+            rows = None
+            for attempt in range(3):
+                try:
+                    rows = fetch_term(session, term, year, args.recent_days)
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    LOG.warning("  %s/%s attempt %d failed: %s", year, term, attempt + 1, exc)
+                    time.sleep(3 + attempt * 4)
+            if rows is None:
                 continue
             added = 0
             for row in rows:
@@ -242,6 +247,10 @@ def main() -> int:
             terms_hit += 1
             LOG.info("  %-22s %3d rows, %3d new", term, len(rows), added)
             time.sleep(0.1)
+
+    if terms_hit == 0:
+        LOG.error("All searches failed; leaving existing policy data unchanged")
+        return 1
 
     policies = sorted(found.values(), key=lambda x: (x.get("date", ""), x.get("id", "")), reverse=True)
     payload = {

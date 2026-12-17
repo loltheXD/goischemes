@@ -43,8 +43,9 @@ myScheme. The full workflow commits the refreshed scheme catalogue back to the r
 hourly deploys keep it current. Both deploy when you push to `main`. Historical data is kept in
 `site/data/policies.json`, `site/data/central-policies.json` and `site/data/central-pib.json`;
 runs merge new records into them. Every page footer shows the site version and last workflow
-run time. AP GOIR requests retry three times at the script and workflow level; if every
-search fails, the existing AP data and its timestamp are left unchanged.
+run time. AP GOIR requests retry twice with per-attempt timeouts; refresh steps are capped
+(myScheme 25m, AP 15m, gazette 10m, PIB 5m) so a slow source cannot block deployment. If every
+AP search fails, the existing AP data and its timestamp are left unchanged.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and

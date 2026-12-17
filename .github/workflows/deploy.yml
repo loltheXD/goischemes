@@ -41,6 +41,7 @@ jobs:
 
       - name: Rebuild scheme data from myScheme
         continue-on-error: true
+        timeout-minutes: 25
         run: python scripts/build_data.py --workers 8
 
       - name: Commit refreshed scheme data
@@ -58,20 +59,23 @@ jobs:
 
       - name: Refresh current-year AP policies
         continue-on-error: true
+        timeout-minutes: 15
         run: |
-          for attempt in 1 2 3; do
-            python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45 && exit 0
-            sleep 20
+          for attempt in 1 2; do
+            timeout 300 python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45 && exit 0
+            sleep 15
           done
           exit 1
 
       - name: Refresh recent central gazettes
         continue-on-error: true
-        run: python scripts/build_central_policies.py --months-back 2
+        timeout-minutes: 10
+        run: timeout 360 python scripts/build_central_policies.py --months-back 2
 
       - name: Refresh recent PIB releases
         continue-on-error: true
-        run: python scripts/build_central_pib.py --days-back 2
+        timeout-minutes: 5
+        run: timeout 120 python scripts/build_central_pib.py --days-back 2
 
       - name: Merge central sources
         run: python scripts/merge_central.py

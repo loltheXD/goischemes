@@ -228,13 +228,13 @@ def main() -> int:
         LOG.info("Year %d", year)
         for term in TERMS:
             rows = None
-            for attempt in range(3):
+            for attempt in range(2):
                 try:
                     rows = fetch_term(session, term, year, args.recent_days)
                     break
                 except Exception as exc:  # noqa: BLE001
                     LOG.warning("  %s/%s attempt %d failed: %s", year, term, attempt + 1, exc)
-                    time.sleep(3 + attempt * 4)
+                    time.sleep(2 + attempt * 3)
             if rows is None:
                 continue
             added = 0

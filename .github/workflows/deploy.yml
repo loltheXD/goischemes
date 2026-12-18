@@ -60,12 +60,7 @@ jobs:
       - name: Refresh current-year AP policies
         continue-on-error: true
         timeout-minutes: 15
-        run: |
-          for attempt in 1 2; do
-            timeout 300 python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45 && exit 0
-            sleep 15
-          done
-          exit 1
+        run: timeout 720 python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45
 
       - name: Refresh recent central gazettes
         continue-on-error: true

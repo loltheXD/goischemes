@@ -16,6 +16,7 @@ import json
 import logging
 import re
 import time
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -157,7 +158,7 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
     else:
         start = f"01-01-{year}"
         end = f"31-12-{year}" if year < date.today().year else date.today().strftime("%d-%m-%Y")
-    response = session.get(GOIR_URL, timeout=45)
+    response = session.get(GOIR_URL, timeout=(10, 45))
     soup = BeautifulSoup(response.text, "lxml")
     search = {
         "ctl00$ContentPlaceHolder1$DDLDeptname": "-1",
@@ -172,7 +173,7 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
         "ctl00$ContentPlaceHolder1$txtSearchText": term,
     }
     data = {**_hidden(soup), **search, "ctl00$ContentPlaceHolder1$BtnSearch": "Search"}
-    response = session.post(GOIR_URL, data=data, timeout=60)
+    response = session.post(GOIR_URL, data=data, timeout=(10, 45))
     soup = BeautifulSoup(response.text, "lxml")
     results = _parse_rows(soup)
     current = 1
@@ -182,10 +183,22 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
             break
         current, target = nxt
         data = {**_hidden(soup), **search, "__EVENTTARGET": target, "__EVENTARGUMENT": ""}
-        response = session.post(GOIR_URL, data=data, timeout=60)
+        response = session.post(GOIR_URL, data=data, timeout=(10, 45))
         soup = BeautifulSoup(response.text, "lxml")
         results.extend(_parse_rows(soup))
     return results
+
+
+def fetch_term_retry(term: str, year: int, days: int) -> list[dict[str, Any]] | None:
+    session = requests.Session()
+    session.headers.update(HEADERS)
+    for attempt in range(2):
+        try:
+            return fetch_term(session, term, year, days)
+        except Exception as exc:  # noqa: BLE001
+            LOG.warning("  %s/%s attempt %d failed: %s", year, term, attempt + 1, exc)
+            time.sleep(2 + attempt * 3)
+    return None
 
 
 def _has(text: str, term: str) -> bool:
@@ -205,6 +218,8 @@ def main() -> int:
     parser.add_argument("--until-year", type=int, default=date.today().year)
     parser.add_argument("--recent-days", type=int, default=0,
                         help="Scan only the last N days (for daily refreshes) instead of the full year")
+    parser.add_argument("--workers", type=int, default=4,
+                        help="Number of parallel GOIR term searches")
     args = parser.parse_args()
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -219,34 +234,30 @@ def main() -> int:
         except Exception as exc:  # noqa: BLE001
             LOG.warning("Could not load existing policies: %s", exc)
 
-    session = requests.Session()
-    session.headers.update(HEADERS)
     found: dict[str, dict[str, Any]] = dict(existing)
     terms_hit = 0
 
     for year in ([date.today().year] if args.recent_days else range(args.since_year, args.until_year + 1)):
-        LOG.info("Year %d", year)
-        for term in TERMS:
-            rows = None
-            for attempt in range(2):
-                try:
-                    rows = fetch_term(session, term, year, args.recent_days)
-                    break
-                except Exception as exc:  # noqa: BLE001
-                    LOG.warning("  %s/%s attempt %d failed: %s", year, term, attempt + 1, exc)
-                    time.sleep(2 + attempt * 3)
-            if rows is None:
-                continue
-            added = 0
-            for row in rows:
-                if not relevant(row):
+        LOG.info("Year %d (workers=%d)", year, args.workers)
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            futures = {
+                pool.submit(fetch_term_retry, term, year, args.recent_days): term
+                for term in TERMS
+            }
+            for future in as_completed(futures):
+                term = futures[future]
+                rows = future.result()
+                if rows is None:
                     continue
-                if row["id"] not in found:
-                    found[row["id"]] = row
-                    added += 1
-            terms_hit += 1
-            LOG.info("  %-22s %3d rows, %3d new", term, len(rows), added)
-            time.sleep(0.1)
+                added = 0
+                for row in rows:
+                    if not relevant(row):
+                        continue
+                    if row["id"] not in found:
+                        found[row["id"]] = row
+                        added += 1
+                terms_hit += 1
+                LOG.info("  %-22s %3d rows, %3d new", term, len(rows), added)
 
     if terms_hit == 0:
         LOG.error("All searches failed; leaving existing policy data unchanged")

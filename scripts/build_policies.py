@@ -158,7 +158,7 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
     else:
         start = f"01-01-{year}"
         end = f"31-12-{year}" if year < date.today().year else date.today().strftime("%d-%m-%Y")
-    response = session.get(GOIR_URL, timeout=(10, 45))
+    response = session.get(GOIR_URL, timeout=(15, 90))
     soup = BeautifulSoup(response.text, "lxml")
     search = {
         "ctl00$ContentPlaceHolder1$DDLDeptname": "-1",
@@ -173,7 +173,7 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
         "ctl00$ContentPlaceHolder1$txtSearchText": term,
     }
     data = {**_hidden(soup), **search, "ctl00$ContentPlaceHolder1$BtnSearch": "Search"}
-    response = session.post(GOIR_URL, data=data, timeout=(10, 45))
+    response = session.post(GOIR_URL, data=data, timeout=(15, 90))
     soup = BeautifulSoup(response.text, "lxml")
     results = _parse_rows(soup)
     current = 1
@@ -183,7 +183,7 @@ def fetch_term(session: requests.Session, term: str, year: int, days: int = 0) -
             break
         current, target = nxt
         data = {**_hidden(soup), **search, "__EVENTTARGET": target, "__EVENTARGUMENT": ""}
-        response = session.post(GOIR_URL, data=data, timeout=(10, 45))
+        response = session.post(GOIR_URL, data=data, timeout=(15, 90))
         soup = BeautifulSoup(response.text, "lxml")
         results.extend(_parse_rows(soup))
     return results
@@ -218,7 +218,7 @@ def main() -> int:
     parser.add_argument("--until-year", type=int, default=date.today().year)
     parser.add_argument("--recent-days", type=int, default=0,
                         help="Scan only the last N days (for daily refreshes) instead of the full year")
-    parser.add_argument("--workers", type=int, default=4,
+    parser.add_argument("--workers", type=int, default=2,
                         help="Number of parallel GOIR term searches")
     args = parser.parse_args()
 

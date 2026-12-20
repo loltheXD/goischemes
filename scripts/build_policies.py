@@ -15,6 +15,8 @@ import argparse
 import json
 import logging
 import re
+import socket
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import date, datetime, timedelta
@@ -24,10 +26,22 @@ from typing import Any
 import requests
 from bs4 import BeautifulSoup
 
+# GitHub Actions runners sometimes resolve/stall on IPv6 for this host.
+_orig_getaddrinfo = socket.getaddrinfo
+
+
+def _ipv4_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
+    return _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+
+
+socket.getaddrinfo = _ipv4_getaddrinfo
+
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 DATA = SITE / "data"
 GOIR_URL = "https://goir.ap.gov.in/reports.aspx"
+_ERRORS: list[str] = []
+_ERRORS_LOCK = threading.Lock()
 
 TERMS = [
     "policy",
@@ -197,8 +211,26 @@ def fetch_term_retry(term: str, year: int, days: int) -> list[dict[str, Any]] | 
             return fetch_term(session, term, year, days)
         except Exception as exc:  # noqa: BLE001
             LOG.warning("  %s/%s attempt %d failed: %s", year, term, attempt + 1, exc)
+            if attempt == 1:
+                with _ERRORS_LOCK:
+                    _ERRORS.append(f"{term}: {type(exc).__name__}: {str(exc)[:220]}")
             time.sleep(2 + attempt * 3)
     return None
+
+
+def _write_status(terms_hit: int, new_records: int, total: int) -> None:
+    payload = {
+        "lastAttempt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "status": "ok" if terms_hit else "failed",
+        "searchesSucceeded": terms_hit,
+        "searchesTotal": len(TERMS),
+        "newRecords": new_records,
+        "total": total,
+        "errors": _ERRORS[:6],
+    }
+    (DATA / "ap-status.json").write_text(
+        json.dumps(payload, ensure_ascii=False, separators=(",", ":")), encoding="utf-8"
+    )
 
 
 def _has(text: str, term: str) -> bool:
@@ -259,10 +291,13 @@ def main() -> int:
                 terms_hit += 1
                 LOG.info("  %-22s %3d rows, %3d new", term, len(rows), added)
 
+    new_records = len(found) - len(existing)
     if terms_hit == 0:
+        _write_status(terms_hit, 0, len(found))
         LOG.error("All searches failed; leaving existing policy data unchanged")
         return 1
 
+    _write_status(terms_hit, new_records, len(found))
     policies = sorted(found.values(), key=lambda x: (x.get("date", ""), x.get("id", "")), reverse=True)
     payload = {
         "generatedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),

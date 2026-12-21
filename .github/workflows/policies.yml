@@ -38,6 +38,9 @@ jobs:
       - name: Refresh recent AP policies
         continue-on-error: true
         timeout-minutes: 15
+        env:
+          GOIR_URL: ${{ vars.GOIR_URL }}
+          GOIR_PROXY_TOKEN: ${{ secrets.GOIR_PROXY_TOKEN }}
         run: timeout 720 python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45
 
       - name: Refresh recent central gazettes

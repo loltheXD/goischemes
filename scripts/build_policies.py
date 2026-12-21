@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import logging
+import os
 import re
 import socket
 import threading
@@ -39,7 +40,7 @@ socket.getaddrinfo = _ipv4_getaddrinfo
 ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 DATA = SITE / "data"
-GOIR_URL = "https://goir.ap.gov.in/reports.aspx"
+GOIR_URL = os.environ.get("GOIR_URL") or "https://goir.ap.gov.in/reports.aspx"
 _ERRORS: list[str] = []
 _ERRORS_LOCK = threading.Lock()
 
@@ -83,6 +84,8 @@ HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36",
     "Accept-Language": "en-IN,en;q=0.9",
 }
+if os.environ.get("GOIR_PROXY_TOKEN"):
+    HEADERS["X-Proxy-Token"] = os.environ["GOIR_PROXY_TOKEN"]
 LOG = logging.getLogger("build-policies")
 
 

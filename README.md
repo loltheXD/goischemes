@@ -53,6 +53,24 @@ the last attempt status, success count and any request errors.
 > deploy, and the site will not update automatically. In that mode you must rebuild and
 > re-upload `site/` yourself.
 
+### Optional: relay AP GOIR from Actions
+
+GitHub Actions runner IPs currently get `ConnectTimeout` from `goir.ap.gov.in`, while the
+portal works normally elsewhere. The AP script accepts two environment variables:
+
+- `GOIR_URL` — base URL of a relay that forwards to `https://goir.ap.gov.in/reports.aspx`
+- `GOIR_PROXY_TOKEN` — optional shared secret sent as `X-Proxy-Token`
+
+A ready Cloudflare Worker relay is in `cloudflare/goir-proxy.js`:
+
+1. Cloudflare dashboard → Workers & Pages → Create Worker → paste `cloudflare/goir-proxy.js` → Deploy.
+2. Optional: add a Worker secret `PROXY_TOKEN`, and add a GitHub repository secret with the same value named `GOIR_PROXY_TOKEN`.
+3. GitHub repo → Settings → Secrets and variables → Actions → Variables → New repository variable `GOIR_URL` = your Worker URL.
+4. Wait for the next hourly run, or run **Refresh policies and deploy** manually.
+
+Without `GOIR_URL`, the AP refresh runs directly and leaves the AP data unchanged when GOIR
+is unreachable. `site/data/ap-status.json` records the last attempt, success count and errors.
+
 ### Plain static hosting
 
 If you only want a one-off static copy, upload the **contents of `site/`** — not the folder
@@ -174,6 +192,8 @@ site/
     central-pib.json  # PIB policy releases
     site-meta.json    # generated version + last run
     ap-status.json    # last AP GOIR refresh status and errors
+cloudflare/
+  goir-proxy.js       # optional Worker relay for GOIR requests from Actions
 scripts/
   build_data.py       # rebuilds scheme data from myScheme
   build_policies.py   # rebuilds AP GOIR policy/order data

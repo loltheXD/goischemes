@@ -23,12 +23,21 @@ jobs:
     if: github.actor != 'github-actions[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    env:
+      RUN_LOG: site/data/logs/deploy-latest.log
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+
+      - name: Prepare run log
+        run: |
+          mkdir -p site/data/logs
+          printf '=== run %s attempt %s | %s | event=%s | %s | %s ===\n' \
+            "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "$GITHUB_WORKFLOW" "$GITHUB_EVENT_NAME" \
+            "$(date -u +%FT%TZ)" "${GITHUB_SHA::7}" > "$RUN_LOG"
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -42,20 +51,26 @@ jobs:
       - name: Rebuild scheme data from myScheme
         continue-on-error: true
         timeout-minutes: 25
-        run: python scripts/build_data.py --workers 8
+        run: |
+          set -o pipefail
+          python scripts/build_data.py --workers 8 2>&1 | tee -a "$RUN_LOG"
 
       - name: Commit refreshed scheme data
         continue-on-error: true
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add site/data/catalog.json site/data/schemes
-          if git diff --cached --quiet; then
-            echo "No scheme data changes"
-          else
-            git commit -m "Refresh scheme catalogue [skip ci]"
-            git push
-          fi
+          set -o pipefail
+          {
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add site/data/catalog.json site/data/schemes
+            if git diff --cached --quiet; then
+              echo "No scheme data changes"
+            else
+              git commit -m "Refresh scheme catalogue [skip ci]"
+              git pull --rebase --autostash origin main
+              git push
+            fi
+          } 2>&1 | tee -a "$RUN_LOG"
 
       - name: Refresh current-year AP policies
         continue-on-error: true
@@ -63,23 +78,33 @@ jobs:
         env:
           GOIR_URL: ${{ vars.GOIR_URL }}
           GOIR_PROXY_TOKEN: ${{ secrets.GOIR_PROXY_TOKEN }}
-        run: timeout 720 python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45
+        run: |
+          set -o pipefail
+          timeout 720 python scripts/build_policies.py --since-year "$(date +%Y)" --recent-days 45 2>&1 | tee -a "$RUN_LOG"
 
       - name: Refresh recent central gazettes
         continue-on-error: true
         timeout-minutes: 10
-        run: timeout 360 python scripts/build_central_policies.py --months-back 2
+        run: |
+          set -o pipefail
+          timeout 360 python scripts/build_central_policies.py --months-back 2 2>&1 | tee -a "$RUN_LOG"
 
       - name: Refresh recent PIB releases
         continue-on-error: true
         timeout-minutes: 5
-        run: timeout 120 python scripts/build_central_pib.py --days-back 2
+        run: |
+          set -o pipefail
+          timeout 120 python scripts/build_central_pib.py --days-back 2 2>&1 | tee -a "$RUN_LOG"
 
       - name: Merge central sources
-        run: python scripts/merge_central.py
+        run: |
+          set -o pipefail
+          python scripts/merge_central.py 2>&1 | tee -a "$RUN_LOG"
 
       - name: Write site metadata
-        run: python scripts/write_meta.py
+        run: |
+          set -o pipefail
+          python scripts/write_meta.py 2>&1 | tee -a "$RUN_LOG"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
@@ -92,3 +117,25 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Publish run log
+        if: always()
+        continue-on-error: true
+        run: |
+          set -o pipefail
+          test -f "$RUN_LOG" || exit 0
+          tail -n 400 "$RUN_LOG" > "${RUN_LOG}.tmp" && mv "${RUN_LOG}.tmp" "$RUN_LOG"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$RUN_LOG"
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Update workflow log [skip ci]"
+          for attempt in 1 2 3; do
+            if git pull --rebase --autostash origin main && git push; then
+              break
+            fi
+            git rebase --abort 2>/dev/null || true
+            sleep 3
+          done

@@ -72,6 +72,19 @@ A ready Cloudflare Worker relay is in `cloudflare/goir-proxy.js`:
 Without `GOIR_URL`, the AP refresh runs directly and leaves the AP data unchanged when GOIR
 is unreachable. `site/data/ap-status.json` records the last attempt, success count and errors.
 
+### Workflow logs
+
+Each workflow writes its shell step output to a log under `site/data/logs/`:
+
+- `deploy-latest.log` — full daily rebuild (myScheme + all policy sources)
+- `policies-latest.log` — hourly policy refresh
+
+The log is included in the deployed site at `/data/logs/...`, and a trimmed copy (last 400
+lines) is committed back to the repository after every run as `Update workflow log [skip ci]`.
+So the latest output can be read directly from raw GitHub or the live site without Actions
+log access. Log commits are made by `github-actions[bot]`; both workflows skip bot-triggered
+runs to avoid loops.
+
 ### Plain static hosting
 
 If you only want a one-off static copy, upload the **contents of `site/`** — not the folder
@@ -193,6 +206,9 @@ site/
     central-pib.json  # PIB policy releases
     site-meta.json    # generated version + last run
     ap-status.json    # last AP GOIR refresh status and errors
+    logs/
+      deploy-latest.log    # latest full-workflow shell output
+      policies-latest.log  # latest hourly policy-workflow output
 cloudflare/
   goir-proxy.js       # optional Worker relay for GOIR requests from Actions
 scripts/

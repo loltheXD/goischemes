@@ -46,8 +46,9 @@ runs merge new records into them. Every page footer shows the site version and l
 run time. AP GOIR term searches run in parallel (2 workers), retry twice, and refresh steps are capped
 (myScheme 25m, AP 15m, gazette 10m, PIB 5m); the AP command itself is capped at 12m, so a
 slow source cannot block deployment. If every AP search fails, the existing AP data and its
-timestamp are left unchanged; the script forces IPv4 and writes `site/data/ap-status.json` with
-the last attempt status, success count and any request errors.
+timestamp are left unchanged; the script forces IPv4, falls back to DNS-over-HTTPS when the
+system resolver fails, and writes `site/data/ap-status.json` with the last attempt status,
+success count and any request errors.
 
 > If you choose **Deploy from a branch** instead of **GitHub Actions**, the workflow cannot
 > deploy, and the site will not update automatically. In that mode you must rebuild and

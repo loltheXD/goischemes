@@ -27,12 +27,41 @@ from typing import Any
 import requests
 from bs4 import BeautifulSoup
 
-# GitHub Actions runners sometimes resolve/stall on IPv6 for this host.
+# GitHub Actions runners sometimes resolve/stall on IPv6 for this host, and
+# local resolvers can return SERVFAIL while public DNS is healthy.
 _orig_getaddrinfo = socket.getaddrinfo
+_DOH_CACHE: dict[str, tuple[str, float]] = {}
+
+
+def _doh_resolve(host: str) -> str | None:
+    try:
+        response = requests.get(
+            "https://dns.google/resolve",
+            params={"name": host, "type": "A"},
+            timeout=5,
+        )
+        for answer in response.json().get("Answer", []):
+            if answer.get("type") == 1 and answer.get("data"):
+                return str(answer["data"])
+    except Exception:  # noqa: BLE001
+        return None
+    return None
 
 
 def _ipv4_getaddrinfo(host, port, family=0, type=0, proto=0, flags=0):
-    return _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+    try:
+        return _orig_getaddrinfo(host, port, socket.AF_INET, type, proto, flags)
+    except socket.gaierror:
+        if host != "goir.ap.gov.in":
+            raise
+        cached = _DOH_CACHE.get(host)
+        ip = cached[0] if cached and cached[1] > time.time() else None
+        if not ip:
+            ip = _doh_resolve(host)
+            if not ip:
+                raise
+            _DOH_CACHE[host] = (ip, time.time() + 1800)
+        return [(socket.AF_INET, socket.SOCK_STREAM, 6, "", (ip, int(port or 443)))]
 
 
 socket.getaddrinfo = _ipv4_getaddrinfo

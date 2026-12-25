@@ -2,10 +2,11 @@
 """Build a central policy/announcement index from PIB press releases.
 
 eGazette only carries gazetted notifications. PIB publishes the scheme
-launches, cabinet approvals and policy announcements that never appear in
-the gazette. This builder walks PIB's date-filtered release listing and keeps
-titles that look like schemes, policies, subsidies, guidelines or welfare
-measures.
+launches, cabinet approvals and infrastructure announcements (highways,
+expressways, rail, ports, airports) that never appear in the gazette.
+This builder walks PIB's date-filtered release listing and keeps titles
+that look like schemes, policies, subsidies, guidelines, welfare measures
+or major infrastructure projects.
 
 Full backfill:
     python scripts/build_central_pib.py --from 2017-01-01 --to 2026-12-31
@@ -42,7 +43,10 @@ INCLUDE = [
     "guideline", "mission", "beneficiary", "scholarship", "fellowship",
     "pension", "insurance", "loan", "credit", "grant", "fund", "policy",
     "programme", "cabinet approves", "cabinet decision", "union cabinet",
-    "bill", "ordinance",
+    "cabinet committee", "ccea", "bill", "ordinance",
+    "greenfield", "expressway", "highway", "corridor", "bypass", "flyover",
+    "metro", "railway", "airport", "port", "bridge", "dedicated freight",
+    "vande bharat", "industrial corridor", "inaugurates", "inaugurated",
 ]
 
 EXCLUDE = [
@@ -51,6 +55,7 @@ EXCLUDE = [
     "tender", "auction", "result", "examination", "admission", "court",
     "tribunal", "land acquisition", "condolence", "obituary", "greets",
     "birth anniversary", "tribute", "wishes", "congratulates",
+    "parliament question", "starred question", "unstarred question",
 ]
 
 HEADERS = {

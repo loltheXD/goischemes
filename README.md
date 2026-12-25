@@ -2,7 +2,7 @@
 
 A static, host-anywhere website for discovering **Andhra Pradesh state schemes** and **central government schemes** available in AP — plus separate searchable indexes of **AP Government Orders** from GOIR and **central policies** from the eGazette of India and PIB.
 
-The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008** and a central policy index with **17,000+ gazette notifications and PIB releases covering 2014 onwards**.
+The included snapshot contains **826 myScheme schemes** — 54 Andhra Pradesh state schemes and 772 central schemes — plus an AP policy/G.O. index with **16,000+ records going back to 2008** and a central policy index with **20,000+ gazette notifications and PIB releases covering 2014 onwards**.
 
 No backend, database, login or build server is required at runtime. Upload the `site/` folder to GitHub Pages, Netlify, Cloudflare Pages, Vercel or any static host.
 
@@ -14,7 +14,7 @@ No backend, database, login or build server is required at runtime. Upload the `
 - Scheme detail pages with benefits, eligibility, exclusions, application process, documents, FAQs and official references
 - Links back to the official **myScheme** record and eligibility checker
 - Separate **AP policies & orders** search built from the official AP GOIR portal, covering policies, scheme guidelines, subsidies and sanctions that are not on myScheme
-- Separate **central policies & orders** search built from the eGazette of India and PIB, covering central scheme guidelines, gazette notifications, cabinet approvals and policy announcements
+- Separate **central policies & orders** search built from the eGazette of India and PIB, covering central scheme guidelines, gazette notifications, cabinet approvals, policy announcements and infrastructure projects (highways, expressways, rail, ports, airports)
 - Responsive layout for phone and desktop
 
 ## Host it
@@ -158,9 +158,10 @@ policy, scheme, subsidy, yojana, programme, incentive, financial assistance and 
 orders. The eGazette script walks the official publish-date listing month by month and keeps
 Central Government gazettes whose subjects match policy, scheme, subsidy, guideline and
 welfare terms. The PIB script walks the date-filtered PIB release listing and keeps scheme,
-policy, cabinet-approval and welfare announcements that never appear in the gazette.
-`merge_central.py` combines the two central sources. All indexes merge with their existing
-data, so a current-month refresh keeps the historical backfill. The central index starts at
+policy, cabinet-approval, welfare and infrastructure announcements (highways, expressways,
+greenfield corridors, bypasses, metro, rail, ports, airports and inauguration releases) that
+never appear in the gazette. PIB duplicate titles on the same date are collapsed by
+`merge_central.py`. All indexes merge with their existing data, so a current-month refresh keeps the historical backfill. The central index starts at
 2014, the earliest year with usable eGazette PDF links; 2014–2019 rows use the numeric PDF ID
 shown on the listing page. PIB releases cover 2017 onwards.
 

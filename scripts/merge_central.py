@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from datetime import datetime
 from pathlib import Path
 
@@ -31,7 +32,13 @@ def main() -> int:
     gazette = _load(GAZETTE)
     pib = _load(PIB)
     merged: dict[str, dict] = {}
+    seen_pib: set[tuple[str, str]] = set()
     for item in gazette + pib:
+        if item.get("source") == "PIB":
+            key = (item.get("date", ""), re.sub(r"\s+", " ", item.get("title", "").lower()).strip())
+            if key in seen_pib:
+                continue
+            seen_pib.add(key)
         merged[item["id"]] = item
     policies = sorted(merged.values(), key=lambda item: (item.get("date", ""), item.get("id", "")), reverse=True)
     payload = {

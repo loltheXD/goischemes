@@ -55,9 +55,10 @@
       : "No orders found";
     $("#policy-list").innerHTML = list.map((p) => {
       const isPib = p.source === "PIB";
-      const badge = isPib ? "PIB Release" : BADGE_TEXT;
-      const link = isPib ? "Open PIB release →" : LINK_TEXT;
-      const dept = p.department || (isPib ? "Press Information Bureau" : FALLBACK_DEPT);
+      const isCurated = p.source === "MoRTH";
+      const badge = isPib ? "PIB Release" : isCurated ? "MoRTH" : BADGE_TEXT;
+      const link = isPib ? "Open PIB release →" : isCurated ? "Open announcement →" : LINK_TEXT;
+      const dept = p.department || (isPib ? "Press Information Bureau" : isCurated ? "Ministry of Road Transport and Highways" : FALLBACK_DEPT);
       return `
       <article class="policy-card">
         <div class="card-top">

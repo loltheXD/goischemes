@@ -399,19 +399,23 @@
       if (!list.length) return;
       $("#central-policy-grid").innerHTML = list.map((p) => {
         const isPib = p.source === "PIB";
+        const isCurated = p.source === "MoRTH";
+        const badge = isPib ? "PIB Release" : isCurated ? "MoRTH" : "Central Order";
+        const dept = p.department || (isPib ? "Press Information Bureau" : isCurated ? "Ministry of Road Transport and Highways" : "Government of India");
+        const link = isPib ? "Open PIB release →" : isCurated ? "Open announcement →" : "Open gazette PDF →";
         return `
         <article class="policy-card">
           <div class="card-top">
-            <span class="badge central">${isPib ? "PIB Release" : "Central Order"}</span>
+            <span class="badge central">${badge}</span>
             <span class="policy-date">${esc(p.date ? new Date(p.date).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : "")}</span>
           </div>
           <h3><a href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.title)}</a></h3>
-          <p class="card-dept">${esc(p.department || (isPib ? "Press Information Bureau" : "Government of India"))}</p>
+          <p class="card-dept">${esc(dept)}</p>
           <div class="policy-meta">
             ${p.goNo ? `<span>${esc(p.goNo)}</span>` : ""}
             ${p.category ? `<span>${esc(p.category)}</span>` : ""}
           </div>
-          <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${isPib ? "Open PIB release →" : "Open gazette PDF →"}</a>
+          <a class="card-link" href="${esc(p.url)}" target="_blank" rel="noopener">${link}</a>
         </article>`;
       }).join("");
     })

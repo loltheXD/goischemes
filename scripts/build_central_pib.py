@@ -33,6 +33,8 @@ requests.packages.urllib3.disable_warnings()
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "site" / "data"
 BASE = "https://www.pib.gov.in/allRel.aspx?reg=3&lang=1"
+BASE_TEMPLATE = "https://www.pib.gov.in/allRel.aspx?reg={reg}&lang=1"
+DEFAULT_REGIONS = [3, 45, 5]  # PIB Delhi, PIB Vijayawada, PIB Hyderabad
 DETAIL = "https://www.pib.gov.in/PressReleaseDetail.aspx?PRID="
 OUT = DATA / "central-pib.json"
 
@@ -47,6 +49,8 @@ INCLUDE = [
     "greenfield", "expressway", "highway", "corridor", "bypass", "flyover",
     "metro", "railway", "airport", "port", "bridge", "dedicated freight",
     "vande bharat", "industrial corridor", "inaugurates", "inaugurated",
+    "road infrastructure", "roadmap", "roads", "road project",
+    "six-lining", "six-laning",
 ]
 
 EXCLUDE = [
@@ -82,68 +86,98 @@ def _hidden(soup: BeautifulSoup) -> dict[str, str]:
 
 
 def _has(text: str, term: str) -> bool:
-    return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text))
+    escaped = re.escape(term)
+    if term.endswith("y"):
+        forms = rf"(?:{escaped}|{re.escape(term[:-1])}ies)"
+    elif term.endswith(("s", "x", "z", "ch", "sh")):
+        forms = rf"{escaped}(?:es)?"
+    else:
+        forms = rf"{escaped}(?:s)?"
+    return bool(re.search(rf"(?<![a-z0-9]){forms}(?![a-z0-9])", text))
 
 
 def relevant(title: str) -> bool:
     value = title.lower()
     if any(_has(value, word) for word in EXCLUDE):
         return False
+    if re.search(r"\bnh[-\s]?\d+[a-z]*\b", value):
+        return True
     return any(_has(value, word) for word in INCLUDE)
 
 
+def _parse_links(soup: BeautifulSoup, day: date) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for link in soup.find_all("a", href=True):
+        href = link["href"]
+        if "PRID=" not in href:
+            continue
+        title = _clean(link.get_text(" ", strip=True))
+        if not title or not relevant(title):
+            continue
+        match = re.search(r"PRID=(\d+)", href)
+        if not match:
+            continue
+        prid = match.group(1)
+        records.append(
+            {
+                "id": f"pib:{prid}",
+                "goNo": f"PIB-{prid}",
+                "date": day.isoformat(),
+                "category": "Press release",
+                "title": title,
+                "department": "Press Information Bureau",
+                "ministry": "Government of India",
+                "section": "",
+                "govt": "central",
+                "source": "PIB",
+                "url": f"{DETAIL}{prid}",
+            }
+        )
+    return records
+
+
 class PibClient:
-    def __init__(self) -> None:
+    def __init__(self, regions: list[int] | None = None) -> None:
         self.session = requests.Session()
         self.session.verify = False
         self.session.headers.update(HEADERS)
+        self.regions = regions or DEFAULT_REGIONS
 
     def day(self, day: date) -> list[dict[str, Any]]:
-        response = self.session.get(BASE, timeout=45)
-        response.raise_for_status()
-        soup = BeautifulSoup(response.text, "lxml")
-        data = _hidden(soup)
-        data.update(
-            {
-                "ctl00$ContentPlaceHolder1$ddlday": str(day.day),
-                "ctl00$ContentPlaceHolder1$ddlMonth": str(day.month),
-                "ctl00$ContentPlaceHolder1$ddlYear": str(day.year),
-                "ctl00$ContentPlaceHolder1$ddlMinistry": "0",
-                "__EVENTTARGET": "ctl00$ContentPlaceHolder1$ddlday",
-                "__EVENTARGUMENT": "",
-            }
-        )
-        response = self.session.post(BASE, data=data, timeout=90)
-        response.raise_for_status()
-        soup = BeautifulSoup(response.text, "lxml")
-        records: list[dict[str, Any]] = []
-        for link in soup.find_all("a", href=True):
-            href = link["href"]
-            if "PRID=" not in href:
-                continue
-            title = _clean(link.get_text(" ", strip=True))
-            if not title or not relevant(title):
-                continue
-            match = re.search(r"PRID=(\d+)", href)
-            if not match:
-                continue
-            prid = match.group(1)
-            records.append(
-                {
-                    "id": f"pib:{prid}",
-                    "goNo": f"PIB-{prid}",
-                    "date": day.isoformat(),
-                    "category": "Press release",
-                    "title": title,
-                    "department": "Press Information Bureau",
-                    "ministry": "Government of India",
-                    "section": "",
-                    "govt": "central",
-                    "source": "PIB",
-                    "url": f"{DETAIL}{prid}",
-                }
-            )
-        return records
+        records: dict[str, dict[str, Any]] = {}
+        succeeded = 0
+        last_error: Exception | None = None
+        for reg in self.regions:
+            base = BASE_TEMPLATE.format(reg=reg)
+            try:
+                response = self.session.get(base, timeout=45)
+                response.raise_for_status()
+                soup = BeautifulSoup(response.text, "lxml")
+                data = _hidden(soup)
+                data.update(
+                    {
+                        "ctl00$Bar1$ddlregion": str(reg),
+                        "ctl00$Bar1$ddlLang": "1",
+                        "ctl00$ContentPlaceHolder1$ddlday": str(day.day),
+                        "ctl00$ContentPlaceHolder1$ddlMonth": str(day.month),
+                        "ctl00$ContentPlaceHolder1$ddlYear": str(day.year),
+                        "ctl00$ContentPlaceHolder1$ddlMinistry": "0",
+                        "__EVENTTARGET": "ctl00$ContentPlaceHolder1$ddlday",
+                        "__EVENTARGUMENT": "",
+                    }
+                )
+                response = self.session.post(base, data=data, timeout=90)
+                response.raise_for_status()
+                soup = BeautifulSoup(response.text, "lxml")
+                for record in _parse_links(soup, day):
+                    records[record["id"]] = record
+                succeeded += 1
+            except requests.RequestException as exc:
+                LOG.warning("  PIB region %s failed for %s: %s", reg, day, exc)
+                last_error = exc
+        if succeeded == 0 and last_error is not None:
+            raise last_error
+        return list(records.values())
 
 
 def _load_existing(path: Path) -> dict[str, dict[str, Any]]:
@@ -181,10 +215,13 @@ def main() -> int:
     parser.add_argument("--from", dest="start", default="2017-01-01")
     parser.add_argument("--to", dest="end", default=date.today().isoformat())
     parser.add_argument("--days-back", type=int, default=0)
+    parser.add_argument("--regions", default="3,45,5",
+                        help="Comma-separated PIB region IDs (3 Delhi, 45 Vijayawada, 5 Hyderabad)")
     parser.add_argument("--out", default=str(OUT))
     parser.add_argument("--log-level", default="INFO")
     args = parser.parse_args()
     logging.basicConfig(level=getattr(logging, args.log_level.upper(), logging.INFO), format="%(message)s")
+    regions = [int(value) for value in args.regions.split(",") if value.strip()] or DEFAULT_REGIONS
 
     if args.days_back:
         end = date.today()
@@ -194,9 +231,9 @@ def main() -> int:
         end = _parse_date(args.end)
     path = Path(args.out)
     existing = _load_existing(path)
-    LOG.info("Loaded %d existing PIB records", len(existing))
+    LOG.info("Loaded %d existing PIB records; regions=%s", len(existing), regions)
 
-    client = PibClient()
+    client = PibClient(regions)
     found = dict(existing)
     day = start
     count = 0
@@ -208,7 +245,7 @@ def main() -> int:
             except requests.RequestException as exc:
                 LOG.warning("retry %s (%s)", day, exc)
                 time.sleep(2 + attempt * 4)
-                client = PibClient()
+                client = PibClient(regions)
         else:
             LOG.error("failed %s", day)
             day += timedelta(days=1)

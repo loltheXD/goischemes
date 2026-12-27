@@ -53,6 +53,9 @@ INCLUDE = [
     "child", "tribal", "disability", "food", "nutrition", "sanitation",
     "water", "electricity", "solar", "tourism", "sports", "labour", "worker",
     "artisan", "weaver", "fisher", "tenant",
+    "highway", "expressway", "greenfield", "railway", "airport", "port",
+    "metro", "bridge", "corridor", "bypass", "flyover",
+    "road infrastructure", "roadmap", "six-lining", "six-laning",
 ]
 
 EXCLUDE = [
@@ -211,13 +214,22 @@ def _parse_rows(soup: BeautifulSoup) -> list[dict[str, Any]]:
 
 
 def _has(text: str, term: str) -> bool:
-    return bool(re.search(rf"(?<![a-z0-9]){re.escape(term)}(?![a-z0-9])", text))
+    escaped = re.escape(term)
+    if term.endswith("y"):
+        forms = rf"(?:{escaped}|{re.escape(term[:-1])}ies)"
+    elif term.endswith(("s", "x", "z", "ch", "sh")):
+        forms = rf"{escaped}(?:es)?"
+    else:
+        forms = rf"{escaped}(?:s)?"
+    return bool(re.search(rf"(?<![a-z0-9]){forms}(?![a-z0-9])", text))
 
 
 def relevant(item: dict[str, Any]) -> bool:
     title = item["title"].lower()
     if any(_has(title, word) for word in EXCLUDE):
         return False
+    if re.search(r"\bnh[-\s]?\d+[a-z]*\b", title):
+        return True
     return any(_has(title, word) for word in INCLUDE)
 
 

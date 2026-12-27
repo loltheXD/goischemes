@@ -157,11 +157,17 @@ documents and FAQs. The GOIR script searches the AP Government Orders Issue Regi
 policy, scheme, subsidy, yojana, programme, incentive, financial assistance and guideline
 orders. The eGazette script walks the official publish-date listing month by month and keeps
 Central Government gazettes whose subjects match policy, scheme, subsidy, guideline and
-welfare terms. The PIB script walks the date-filtered PIB release listing and keeps scheme,
+welfare terms. The PIB script walks the date-filtered PIB release listings for PIB Delhi,
+PIB Vijayawada (region 45) and PIB Hyderabad (region 5) and keeps scheme,
 policy, cabinet-approval, welfare and infrastructure announcements (highways, expressways,
 greenfield corridors, bypasses, metro, rail, ports, airports and inauguration releases) that
-never appear in the gazette. PIB duplicate titles on the same date are collapsed by
-`merge_central.py`. All indexes merge with their existing data, so a current-month refresh keeps the historical backfill. The central index starts at
+never appear in the gazette. Plural forms are matched, NH-number titles are kept, and PIB
+duplicate titles on the same date are collapsed by `merge_central.py`. Official announcements
+published outside PIB/eGazette (for example MoRTH's X posts) can be added to
+`site/data/curated-announcements.json`, which `merge_central.py` merges too. A curated entry
+with the same `pib:<PRID>` id overrides the crawled PIB title (used to make the Nov 2026
+Hyderabad–Vijayawada–Machilipatnam roadmap release searchable); the other entry is the Dec
+2026 NH-216H Nuzvid–Laxmipuram approval. All indexes merge with their existing data, so a current-month refresh keeps the historical backfill. The central index starts at
 2014, the earliest year with usable eGazette PDF links; 2014–2019 rows use the numeric PDF ID
 shown on the listing page. PIB releases cover 2017 onwards.
 
@@ -205,6 +211,7 @@ site/
     central-policies.json # merged central eGazette + PIB index
     central-policies-latest.json
     central-pib.json  # PIB policy releases
+    curated-announcements.json # official announcements outside PIB/eGazette
     site-meta.json    # generated version + last run
     ap-status.json    # last AP GOIR refresh status and errors
     logs/

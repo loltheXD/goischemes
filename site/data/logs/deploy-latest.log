@@ -1,59 +1,85 @@
-=== run 52284829364 attempt 1 | Update schemes and deploy | event=schedule | 2026-12-28T11:24:25Z | 317740a ===
+=== run 52505298646 attempt 1 | Update schemes and deploy | event=schedule | 2026-12-29T10:54:36Z | b5bd7be ===
 Fetching myScheme catalogue...
-Traceback (most recent call last):
-  File "/home/runner/work/goischemes/goischemes/scripts/build_data.py", line 401, in <module>
-    raise SystemExit(main())
-                     ^^^^^^
-  File "/home/runner/work/goischemes/goischemes/scripts/build_data.py", line 326, in main
-    hits = search_schemes(session, AP_QUERY) + search_schemes(session, CENTRAL_QUERY)
-                                               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/runner/work/goischemes/goischemes/scripts/build_data.py", line 59, in search_schemes
-    payload = get_json(
-              ^^^^^^^^^
-  File "/home/runner/work/goischemes/goischemes/scripts/build_data.py", line 51, in get_json
-    raise last  # type: ignore[misc]
-    ^^^^^^^^^^
-  File "/home/runner/work/goischemes/goischemes/scripts/build_data.py", line 46, in get_json
-    response.raise_for_status()
-  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/requests/models.py", line 1167, in raise_for_status
-    raise HTTPError(http_error_msg, response=self)
-requests.exceptions.HTTPError: 404 Client Error: Not Found for url: https://www.myscheme.gov.in/api/apisetu/search/schemes?lang=en&q=%5B%7B%22identifier%22%3A%22level%22%2C%22value%22%3A%22Central%22%7D%5D&keyword=&sort=&from=100&size=100
-No scheme data changes
-2026-12-28 11:27:39,805 INFO Loaded 16699 existing policy records
-2026-12-28 11:27:39,805 INFO Year 2026 (workers=2)
-2026-12-28 11:28:04,862 WARNING   2026/policy attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cc87b00>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:28:04,873 WARNING   2026/scheme attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca05f0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:28:31,900 WARNING   2026/policy attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62f712cf0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:28:31,900 WARNING   2026/scheme attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca0d10>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:28:51,917 WARNING   2026/subsidy attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1400>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:28:51,917 WARNING   2026/yojana attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1190>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:29:08,934 WARNING   2026/yojana attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca10a0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:29:08,935 WARNING   2026/subsidy attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1f70>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:29:28,940 WARNING   2026/incentive attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62f8f3bf0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:29:28,952 WARNING   2026/programme attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62f712cf0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:29:45,955 WARNING   2026/incentive attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cc877a0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:29:45,966 WARNING   2026/programme attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cc86f00>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:30:05,971 WARNING   2026/financial assistance attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1700>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:30:05,983 WARNING   2026/guidelines attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1a00>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:30:22,986 WARNING   2026/financial assistance attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1010>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:30:22,994 WARNING   2026/guidelines attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1a60>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:30:43,003 WARNING   2026/beneficiary attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca2bd0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:30:43,011 WARNING   2026/poultry attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca3350>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:31:00,014 WARNING   2026/beneficiary attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62f712cf0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:31:00,015 WARNING   2026/poultry attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cc879b0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:31:20,022 WARNING   2026/gobardhan attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62db11520>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:31:37,028 WARNING   2026/gobardhan attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7fa62cca1e20>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
-2026-12-28 11:31:42,029 ERROR All searches failed; leaving existing policy data unchanged
+Found 824 unique schemes; fetching 824 details...
+  25/824
+  50/824
+  75/824
+  ! sdaocsg: None
+  ! visvasi: None
+  100/824
+  125/824
+  150/824
+  175/824
+  200/824
+  225/824
+  250/824
+  275/824
+  300/824
+  325/824
+  350/824
+  375/824
+  ! mdckra: None
+  400/824
+  425/824
+  450/824
+  475/824
+  500/824
+  525/824
+  550/824
+  575/824
+  600/824
+  625/824
+  650/824
+  675/824
+  700/824
+  725/824
+  750/824
+  775/824
+  ! makats: None
+  800/824
+  824/824
+Kept 828 existing catalogue entries; merged to 828
+Wrote 820 scheme files; 4 failures
+Failed slugs: sdaocsg, visvasi, mdckra, makats
+[main 2a65e92] Refresh scheme catalogue [skip ci]
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+From https://github.com/loltheXD/goischemes
+ * branch            main       -> FETCH_HEAD
+2026-12-29 11:02:15,133 INFO Loaded 16699 existing policy records
+2026-12-29 11:02:15,134 INFO Year 2026 (workers=2)
+2026-12-29 11:02:30,556 WARNING   2026/policy attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff9677986e0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:02:30,559 WARNING   2026/scheme attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff9677985c0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:02:47,572 WARNING   2026/policy attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96777f0e0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:02:47,575 WARNING   2026/scheme attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967798710>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:03:07,587 WARNING   2026/yojana attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967799460>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:03:07,588 WARNING   2026/subsidy attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967798d10>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:03:24,603 WARNING   2026/yojana attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff9677998b0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:03:24,603 WARNING   2026/subsidy attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967799a90>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:03:44,618 WARNING   2026/programme attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96779a8a0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:03:44,620 WARNING   2026/incentive attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96779aa80>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:01,634 WARNING   2026/programme attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96777f980>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:01,636 WARNING   2026/incentive attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96777f140>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:21,649 WARNING   2026/financial assistance attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967798cb0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:21,652 WARNING   2026/guidelines attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967798d70>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:38,665 WARNING   2026/financial assistance attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff9677989e0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:38,668 WARNING   2026/guidelines attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96779ab10>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:58,680 WARNING   2026/beneficiary attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96779b290>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:04:58,685 WARNING   2026/poultry attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96779ba40>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:05:15,695 WARNING   2026/beneficiary attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff969548b30>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:05:15,701 WARNING   2026/poultry attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96777ef00>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:05:35,711 WARNING   2026/gobardhan attempt 1 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff96779aed0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:05:52,726 WARNING   2026/gobardhan attempt 2 failed: HTTPSConnectionPool(host='goir.ap.gov.in', port=443): Max retries exceeded with url: /reports.aspx (Caused by ConnectTimeoutError(<HTTPSConnection(host='goir.ap.gov.in', port=443) at 0x7ff967798aa0>, 'Connection to goir.ap.gov.in timed out. (connect timeout=15)'))
+2026-12-29 11:05:57,728 ERROR All searches failed; leaving existing policy data unchanged
 Loaded 22863 existing central records
 Wrote 22968 central policies/orders to /home/runner/work/goischemes/goischemes/site/data/central-policies.json
 [1/2] 2026-11: 722 central gazettes, 105 new (22968 total)
-Wrote 22969 central policies/orders to /home/runner/work/goischemes/goischemes/site/data/central-policies.json
-[2/2] 2026-12: 728 central gazettes, 1 new (22969 total)
-Wrote 22969 central policies/orders to /home/runner/work/goischemes/goischemes/site/data/central-policies.json
+Wrote 22971 central policies/orders to /home/runner/work/goischemes/goischemes/site/data/central-policies.json
+[2/2] 2026-12: 757 central gazettes, 3 new (22971 total)
+Wrote 22971 central policies/orders to /home/runner/work/goischemes/goischemes/site/data/central-policies.json
 Loaded 20992 existing PIB records; regions=[3, 45, 5]
-2026-12-27: 4 new (20996 total)
-Wrote 21006 PIB records to /home/runner/work/goischemes/goischemes/site/data/central-pib.json
-2026-12-28: 10 new (21006 total)
-Wrote 21006 PIB records to /home/runner/work/goischemes/goischemes/site/data/central-pib.json
-Merged 22969 gazette + 21006 PIB + 2 curated records -> 22983 central records
-Wrote /home/runner/work/goischemes/goischemes/site/data/site-meta.json: v1.7.2 lastRun=2026-12-28T11:33:49Z commit=317740a
+2026-12-28: 16 new (21008 total)
+Wrote 21014 PIB records to /home/runner/work/goischemes/goischemes/site/data/central-pib.json
+2026-12-29: 6 new (21014 total)
+Wrote 21014 PIB records to /home/runner/work/goischemes/goischemes/site/data/central-pib.json
+Merged 22971 gazette + 21014 PIB + 2 curated records -> 22993 central records
+Wrote /home/runner/work/goischemes/goischemes/site/data/site-meta.json: v1.7.2 lastRun=2026-12-29T11:08:48Z commit=b5bd7be

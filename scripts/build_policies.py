@@ -85,6 +85,7 @@ TERMS = [
     "beneficiary",
     "poultry",
     "gobardhan",
+    "vaidya",
 ]
 
 # Titles matching these are usually individual service matters, not policies.
@@ -93,7 +94,7 @@ EXCLUDE = [
     "medical expenses", "disciplinary", "vigilance", "tender", "auction", "recruitment",
     "result", "seniority", "probation", "gpf", "general provident fund", "confidential",
     "preventive detention", "name change", "private advertisement", "land allotment",
-    "allotment of land", "m/s", "pvt ltd", "private limited", "refund", "marriage advance",
+    "allotment of land", "refund", "marriage advance",
     "acres", "lease", "works executed", "civil works", "government guarantee",
     "ias", "ltc", "leave travel", "tours", "commissioner", "service matters",
     "establishment", "pay revision", "dearness", "public services", "to sri", "to smt",
